@@ -14,10 +14,12 @@ Zoom で対談を録るだけで、Claude Code が**ラジオ1本と stand.fm �
 
 ## 入れ方（Claude Code で2行）
 ```
-/plugin marketplace add （このリポジトリ）
+/plugin marketplace add matuoka1981-design/noujiru-radio-factory
 /plugin install radio-factory@noujiru-radio-factory
 ```
 更新は `/plugin marketplace update noujiru-radio-factory`。
+
+いまは非公開のリポジトリです。入れるには、GitHub でこのリポジトリに招待されていること（と、`gh auth login` などで GitHub にログインしていること）が必要です。
 
 ## はじめの1回
 Claude Code に「ラジオ工場の準備をして」と言ってください。
