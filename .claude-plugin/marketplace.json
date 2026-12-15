@@ -1,0 +1,13 @@
+{
+  "name": "noujiru-radio-factory",
+  "owner": { "name": "脳汁マーケティング研究所", "url": "https://noujiru-marketing.com" },
+  "metadata": { "description": "Zoom の対談録画から、ラジオ1本と stand.fm の下書きまでを Claude Code で作る仕組み", "version": "0.1.0" },
+  "plugins": [
+    {
+      "name": "radio-factory",
+      "source": "./plugins/radio-factory",
+      "description": "Zoom の録画 → 了承チェック → 文字起こし → 台本 → 音声（対談の切り抜き）→ stand.fm 下書き",
+      "version": "0.1.0"
+    }
+  ]
+}
