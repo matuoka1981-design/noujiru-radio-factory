@@ -4,211 +4,341 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ラジオ工場｜話すだけで、あなたの番組ができる</title>
-<meta name="description" content="Zoom で対談するだけ。AI が台本・音声・配信の説明文まで作るラジオ工場の使い方と導入チュートリアル。脳汁マーケティング研究所が応援しています。">
+<meta name="description" content="Zoom で対談するだけで、ラジオ番組が1本できあがる。入れるのも Claude に1行貼るだけ。編集ソフトも Zoom の設定もいりません。脳汁マーケティング研究所が応援しています。">
 <meta property="og:title" content="ラジオ工場｜話すだけで、あなたの番組ができる">
-<meta property="og:description" content="Zoom の対談から、ラジオ1本と stand.fm の下書きまで。初めての人向けの導入チュートリアル付き。">
-<meta property="og:image" content="ogp.jpg">
+<meta property="og:description" content="Zoom の対談から、ラジオ1本と stand.fm の下書きまで。入れるのは Claude に1行貼るだけ。">
+<meta property="og:image" content="https://matuoka1981-design.github.io/noujiru-radio-factory/ogp.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff8ee;--card:#fff;--ink:#2a2118;--sub:#76675a;--line:#f0e2cc;--brand:#ff8a1f;--brand-d:#d96500;--ok:#20a86b;--soft:#fff1dc;--code:#2a2118}
+:root{--bg:#fff8ee;--card:#fff;--ink:#2a2118;--sub:#76675a;--line:#f0e2cc;--brand:#ff8a1f;--brand-d:#d96500;--ok:#20a86b;--soft:#fff1dc;--dark:#2a2118;--chat:#f6f1ea}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;font-weight:500;line-height:1.8}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;font-weight:500;line-height:1.8;overflow-x:hidden}
 a{color:var(--brand-d)}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:5;background:rgba(255,248,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+b,strong{font-weight:900}
+
+/* header */
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,248,238,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
 .logo{font-weight:900;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
 .logo i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;font-size:16px}
-header.top nav{margin-left:auto;display:flex;gap:14px;font-size:14px;font-weight:700}
-header.top nav a{color:var(--ink);text-decoration:none}
-@media(max-width:560px){header.top nav a.hide-sm{display:none}}
+header.top .cta{margin-left:auto;background:var(--brand);color:#fff;text-decoration:none;font-weight:900;font-size:14px;padding:8px 14px;border-radius:10px}
 
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:40px 0 24px}
-.hero h1{font-size:44px;line-height:1.3;margin:0 0 14px;font-weight:900}
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:44px 0 30px}
+.kicker{display:inline-block;background:var(--soft);color:var(--brand-d);font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+.hero h1{font-size:46px;line-height:1.3;margin:0 0 14px;font-weight:900;letter-spacing:.01em}
 .hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,#ffd29e 62%)}
-.hero p.lead{font-size:18px;color:var(--sub);margin:0 0 22px}
-.video{justify-self:center;width:100%;max-width:320px;aspect-ratio:9/16;border-radius:24px;overflow:hidden;box-shadow:0 12px 30px rgba(42,33,24,.18);background:#000}
+.hero .lead{font-size:18px;color:var(--sub);margin:0 0 20px}
+.video{justify-self:center;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(42,33,24,.2);background:#000}
 .video video{width:100%;height:100%;display:block;object-fit:cover}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
-.btn:hover{background:var(--brand-d)}
-.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
-.free{font-size:14px;color:var(--sub);margin-top:12px}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:24px}.hero h1{font-size:32px}.video{max-width:280px}}
+@media(max-width:780px){.hero{grid-template-columns:1fr;padding-top:26px;gap:26px}.hero h1{font-size:32px}.video{max-width:260px}}
 
-section{padding:40px 0}
-h2{font-size:30px;margin:0 0 6px;font-weight:900}
-h2 + p.sub{color:var(--sub);margin:0 0 22px}
+/* the one line */
+.oneline{background:var(--card);border:3px solid var(--brand);border-radius:20px;padding:16px;box-shadow:0 6px 0 #ffd29e}
+.oneline .lbl{font-weight:900;font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.oneline .lbl span{background:var(--brand);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap;flex:0 0 auto}
+.oneline .txt{background:var(--chat);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;word-break:break-all}
+.copy{margin-top:10px;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:900;font-size:18px;cursor:pointer;background:var(--brand);color:#fff}
+.copy:hover{background:var(--brand-d)}
+.copy.done{background:var(--ok)}
+.oneline small{display:block;color:var(--sub);font-size:13px;margin-top:8px;text-align:center}
+
+section{padding:46px 0}
+h2{font-size:30px;margin:0 0 6px;font-weight:900;line-height:1.4}
+h2 + p.sub{color:var(--sub);margin:0 0 24px}
 @media(max-width:560px){h2{font-size:24px}}
 
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.feat{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 0 var(--line)}
-.feat b{display:block;font-size:18px;margin:6px 0 4px}
-.feat span.em{font-size:28px}
-.feat p{margin:0;color:var(--sub);font-size:15px}
-@media(max-width:760px){.feats{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.feats{grid-template-columns:1fr}}
+/* pains */
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pain{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 0 var(--line);font-weight:700}
+.pain::before{content:"😮‍💨";display:block;font-size:26px}
+@media(max-width:700px){.pains{grid-template-columns:1fr}}
 
-.need{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 2px 0 var(--line)}
-.need ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
-.need li{display:flex;gap:10px;align-items:flex-start}
-.need li::before{content:"✓";flex:0 0 26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;margin-top:2px}
-.need small{display:block;color:var(--sub);font-size:13px}
-@media(max-width:600px){.need ul{grid-template-columns:1fr}}
+/* before after */
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.ba .col{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 2px 0 var(--line)}
+.ba .col h3{margin:0 0 10px;font-size:18px}
+.ba ul{margin:0;padding-left:20px}
+.ba li{margin:4px 0}
+.ba .before{opacity:.85}
+.ba .before h3{color:var(--sub)}
+.ba .after{border:3px solid var(--brand)}
+.ba .arrow{display:grid;place-items:center;font-size:30px;color:var(--brand)}
+.ba .time{display:block;margin-top:12px;font-weight:900;font-size:20px}
+.ba .after .time{color:var(--brand-d)}
+@media(max-width:700px){.ba{grid-template-columns:1fr}.ba .arrow{transform:rotate(90deg);padding:0}}
 
+/* steps */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.st{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 2px 0 var(--line);position:relative}
+.st::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;margin-bottom:8px}
+.st h3{margin:0 0 4px;font-size:19px}
+.st p{margin:0;color:var(--sub);font-size:15px}
+.st .t{display:inline-block;margin-top:8px;font-size:13px;font-weight:900;color:var(--brand-d);background:var(--soft);border-radius:999px;padding:1px 10px}
+@media(max-width:780px){.steps3{grid-template-columns:1fr}}
 
-.step{background:var(--card);border-radius:22px;padding:24px;margin:0 0 16px;box-shadow:0 2px 0 var(--line);position:relative}
-.step header{display:flex;gap:14px;align-items:center;margin-bottom:8px}
-.step .no{flex:0 0 46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
-.step.is-done .no{background:var(--ok)}
-.step h3{margin:0;font-size:21px;line-height:1.4}
-.step .time{font-size:13px;color:var(--sub);font-weight:700}
-.step ol,.step ul{padding-left:22px;margin:8px 0}
-.step li{margin:4px 0}
-.say{background:var(--soft);border-radius:14px;padding:12px 16px;margin:10px 0;font-weight:700}
-.say::before{content:"💬 Claude に話しかける";display:block;font-size:12px;color:var(--brand-d)}
-.code{display:flex;align-items:center;gap:8px;background:var(--code);color:#fff;border-radius:12px;padding:10px 10px 10px 14px;margin:8px 0;font-family:ui-monospace,Menlo,monospace;font-size:14px}
-.code code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap}
-.code.big{padding:14px 12px 14px 16px;font-size:15px}
-.code.big code{white-space:normal;word-break:break-all;line-height:1.6}
-.code button{flex:0 0 auto;border:0;border-radius:8px;background:var(--brand);color:#fff;font:inherit;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:13px;padding:6px 12px;cursor:pointer}
-.tip{border-left:4px solid var(--brand);background:#fffdf9;padding:8px 14px;margin:10px 0;border-radius:0 10px 10px 0;font-size:15px}
-details{margin:10px 0;background:#fffdf9;border:2px solid var(--line);border-radius:12px;padding:8px 14px}
-details summary{cursor:pointer;font-weight:700}
+/* chat mock */
+.chatwrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:780px){.chatwrap{grid-template-columns:1fr}}
+.chat{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(42,33,24,.1);overflow:hidden;border:1px solid var(--line)}
+.chat .bar{background:var(--chat);padding:8px 14px;font-size:13px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px}
+.chat .bar i{width:10px;height:10px;border-radius:50%;background:#e4d6c3;display:inline-block}
+.chat .body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.7}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--chat);border-bottom-left-radius:4px}
+.msg.ai b{color:var(--brand-d)}
+.msg .ok{color:var(--ok);font-weight:900}
+.perm{align-self:flex-start;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+.perm span{background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-weight:900}
+.cap{text-align:center;font-weight:900;margin:10px 0 0}
 
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:f}
-.flow div{background:var(--card);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 2px 0 var(--line);font-size:15px}
-.flow div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--soft);color:var(--brand-d);font-weight:900}
-.flow b{display:block;font-size:16px}
-.flow .you{outline:3px solid var(--brand)}
-@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+/* outputs */
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:780px){.outs{grid-template-columns:1fr}}
+.player{display:flex;align-items:center;gap:14px;background:var(--dark);color:#fff;border-radius:18px;padding:16px}
+.player .pl{width:52px;height:52px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font-size:20px;flex:0 0 52px}
+.player .wave{flex:1;height:34px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 3px,transparent 3px 7px);border-radius:6px;mask:linear-gradient(90deg,#000 40%,rgba(0,0,0,.35) 40%)}
+.order{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.order li{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+.order li.g{border-color:#ffd29e;background:#fff7ea}
+.draft{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line);font-size:14px}
+.draft .h{display:flex;align-items:center;gap:8px;font-weight:900;margin-bottom:8px}
+.draft .h span{background:var(--soft);color:var(--brand-d);border-radius:8px;padding:0 8px;font-size:12px}
+.draft pre{white-space:pre-wrap;font-family:inherit;margin:0;background:#fffdf9;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;line-height:1.7}
+.draft .post{margin-top:10px;display:flex;align-items:center;gap:10px;font-weight:900}
+.draft .post span{background:var(--brand);color:#fff;border-radius:10px;padding:6px 18px}
 
-.faq details{background:var(--card)}
-footer{text-align:center;color:var(--sub);font-size:14px;padding:30px 16px 50px;border-top:1px solid var(--line);margin-top:20px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none}
+/* table */
+.cost{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.cost th,.cost td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.cost th{width:34%;background:#fffaf2;font-weight:900}
+.cost tr:last-child th,.cost tr:last-child td{border-bottom:0}
+.cost .free{color:var(--ok);font-weight:900}
+
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rule{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line);font-size:15px}
+.rule b{display:block;font-size:16px;margin-bottom:2px}
+@media(max-width:700px){.rules{grid-template-columns:1fr}}
+
+.faq details{background:var(--card);border-radius:14px;padding:10px 16px;margin:8px 0;box-shadow:0 2px 0 var(--line)}
+.faq summary{cursor:pointer;font-weight:900}
+.faq details p{margin:8px 0 2px;color:var(--sub)}
+.manual{margin-top:14px;background:#fffdf9;border:2px solid var(--line);border-radius:14px;padding:10px 16px}
+.manual summary{cursor:pointer;font-weight:700;color:var(--sub)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--chat);padding:1px 6px;border-radius:6px;word-break:break-all}
+
+.final{background:var(--dark);color:#fff;border-radius:28px;padding:36px 24px;text-align:center;margin:20px 0 10px}
+.final h2{color:#fff}
+.final p{color:#e9dccb}
+.final .oneline p{color:var(--ink)}
+.final .oneline{max-width:620px;margin:18px auto 0;text-align:left;color:var(--ink)}
+footer{text-align:center;color:var(--sub);font-size:14px;padding:26px 16px 50px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#"><i>📻</i>ラジオ工場</a>
-  <nav><a href="#what" class="hide-sm">できること</a><a href="#tutorial">はじめ方</a><a href="#everytime">毎回の使い方</a><a href="#faq" class="hide-sm">質問</a></nav>
+  <a class="cta" href="#start">無料ではじめる</a>
 </div></header>
 
 <main class="wrap">
+<!-- HERO -->
 <div class="hero">
   <div>
-    <h1>Zoom で<em>話すだけ</em>。<br>あなたの番組が、<br>できあがる。</h1>
-    <p class="lead">入れるのは、Claude に<b>1行貼るだけ</b>。そのあとは、対談の録画を選んで、ひとつの質問に答えるだけ。台本・音声・配信の説明文まで、AI がまとめて作ります。最後の「投稿」ボタンだけ、あなたが押します。</p>
-    <div class="btns"><a class="btn" href="#tutorial">1行ではじめる →</a><a class="btn ghost" href="#everytime">毎回の使い方</a></div>
-    <p class="free">ラジオ工場は無料です。この仕組みは、<a href="https://noujiru-marketing.com">脳汁マーケティング研究所</a>が応援しています。</p>
+    <span class="kicker">無料・編集ゼロ・Zoom の設定もいらない</span>
+    <h1>Zoom で<em>話すだけ</em>。<br>ラジオ番組が、<br>1本できあがる。</h1>
+    <p class="lead">入れるのも、<b>Claude にこの1行を貼るだけ</b>。台本も、音楽も、配信の説明文も、AI がまとめて作ります。</p>
+    <div class="oneline" id="start">
+      <p class="lbl"><span>これだけ</span>Claude の「Code」に貼って、送る</p>
+      <div class="txt">https://matuoka1981-design.github.io/noujiru-radio-factory/start.md を読んで、そのとおりにラジオ工場を入れて準備して</div>
+      <button class="copy">この1行をコピー</button>
+      <small>Claude のアプリがまだの人は → <a href="#how">はじめ方（3ステップ）</a></small>
+    </div>
   </div>
   <div class="video"><video src="intro.mp4" poster="intro_poster.jpg" controls playsinline preload="metadata"></video></div>
 </div>
 
-<section id="what">
-  <h2>できること</h2>
-  <p class="sub">編集ソフトも、マイクの知識もいりません。</p>
-  <div class="feats">
-    <div class="feat"><span class="em">🎥</span><b>Zoom の録画を見つける</b><p>この Mac に保存した録画から、新しい対談を自動で見つけます。鍵の設定はいりません。</p></div>
-    <div class="feat"><span class="em">🤝</span><b>相手の了承を確かめる</b><p>「ラジオにしていいですか」の返事が録音に入っているかを AI が探します。</p></div>
-    <div class="feat"><span class="em">📝</span><b>台本を書く</b><p>聴く人の「今日の場面」から入り、謎を置いて、一枚の絵で答える。脳汁王子流の型で書きます。</p></div>
-    <div class="feat"><span class="em">🎧</span><b>番組の音声を作る</b><p>冒頭の言葉・ジングル・章ごとの問いかけ・ポイントの効果音まで入った、プロっぽい1本に。</p></div>
-    <div class="feat"><span class="em">🔁</span><b>自分で聞き直す</b><p>できた音声をもう一度文字にして、読み間違いや抜けを直します。</p></div>
-    <div class="feat"><span class="em">📮</span><b>stand.fm の下書きまで</b><p>タイトル・説明文・もくじを作って、下書きに入れます。投稿はあなたが。</p></div>
+<!-- PAINS -->
+<section>
+  <h2>こんなこと、ありませんか？</h2>
+  <p class="sub">ひとつでも当てはまったら、ラジオ工場の出番です。</p>
+  <div class="pains">
+    <div class="pain">ラジオや音声配信をやりたいけど、編集がむずかしそう</div>
+    <div class="pain">Zoom でいい対談をしているのに、録画が眠ったまま</div>
+    <div class="pain">発信を続けたいけど、毎回ネタを考える時間がない</div>
   </div>
 </section>
 
-<section id="need">
-  <h2>用意するもの</h2>
-  <p class="sub">はじめに一度そろえれば、あとは毎回「話すだけ」です。</p>
-  <div class="need"><ul>
-    <li><span>Mac（Apple シリコン：M1〜）<small>Windows はまだ使えません</small></span></li>
-    <li><span>Claude の有料プラン（Pro 以上）<small>Claude Code を使うため</small></span></li>
-    <li><span>Zoom（無料プランでOK）<small>「このコンピューターにレコーディング」で録るだけ</small></span></li>
-    <li><span>stand.fm のアカウント（無料）<small>番組を配信する場所</small></span></li>
-    <li><span>はじめの準備：20〜30分<small>ほとんど待つだけ。道具は Claude が入れます</small></span></li>
-  </ul></div>
+<!-- BEFORE / AFTER -->
+<section>
+  <h2>ふつうに作ると、半日。<br>ラジオ工場なら、話すだけ。</h2>
+  <p class="sub">あなたの手を動かすのは「話す」と「答える」と「投稿を押す」だけ。</p>
+  <div class="ba">
+    <div class="col before">
+      <h3>自分で作ると</h3>
+      <ul>
+        <li>録音を何度も聞き直す</li>
+        <li>編集ソフトで切って、つなぐ</li>
+        <li>音楽・効果音を探して入れる</li>
+        <li>タイトルと説明文を考える</li>
+      </ul>
+      <span class="time">3〜5時間（目安）</span>
+    </div>
+    <div class="arrow">➜</div>
+    <div class="col after">
+      <h3>ラジオ工場なら</h3>
+      <ul>
+        <li>Zoom で、いつもどおり話す</li>
+        <li>「ラジオを作って」と言う</li>
+        <li>「どこが面白かった？」にひとこと</li>
+        <li>できあがりを聞いて、投稿を押す</li>
+      </ul>
+      <span class="time">あなたの作業：5分（待ち時間 30分ほど）</span>
+    </div>
+  </div>
 </section>
 
-<section id="tutorial">
-  <h2>はじめ方：Claude に1行貼るだけ</h2>
-  <p class="sub">あなたがするのは3つだけ。道具を入れるのも、設定するのも、Claude がやります。</p>
+<!-- HOW TO START -->
+<section id="how">
+  <h2>はじめ方は、3ステップ</h2>
+  <p class="sub">むずかしい設定は、Claude が全部やります。はじめの1回だけ。</p>
+  <div class="steps3">
+    <div class="st"><h3>Claude のアプリを入れる</h3><p><a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a> からダウンロードして、ログイン（有料プラン Pro 以上）。</p><span class="t">3分</span></div>
+    <div class="st"><h3>「Code」を開く</h3><p>アプリの左上で「Code」を選んで、新しい会話。フォルダを聞かれたら「書類」でOK。</p><span class="t">30秒</span></div>
+    <div class="st"><h3>1行を貼って、送る</h3><p>上の1行をコピーして貼るだけ。あとは質問に答えて、「許可」を押すだけ。</p><span class="t">待つだけ 20〜30分</span></div>
+  </div>
 
-  <article class="step">
-    <header><div class="no">1</div><div><h3>Claude のアプリを入れて、ログイン</h3><span class="time">3分</span></div></header>
-    <p><a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a> から Mac 版をダウンロード → ダブルクリックで入れて、Claude のアカウントでログイン（有料プラン Pro 以上）。</p>
-    <details><summary>もう Claude のアプリや Claude Code を使っている人は</summary>このステップは飛ばして、2へ。</details>
-  </article>
+  <div class="chatwrap">
+    <div>
+      <div class="chat">
+        <div class="bar"><i></i><i></i><i></i>&nbsp;Claude ― Code</div>
+        <div class="body">
+          <div class="msg me">https://…/start.md を読んで、そのとおりにラジオ工場を入れて準備して</div>
+          <div class="msg ai">ラジオ工場の準備を始めます。20〜30分ほどかかります（ほとんど待つだけです）。途中で「許可」が出たら押してください。</div>
+          <div class="perm">コマンドを実行しますか？ <span>許可</span></div>
+          <div class="msg ai"><span class="ok">✓</span> ラジオ工場を入れました<br><span class="ok">✓</span> 音の道具を入れました<br>… ナレーションの声を入れています</div>
+          <div class="msg ai">待っているあいだに、5つだけ聞かせてください。<br><b>番組名は何にしますか？</b></div>
+          <div class="msg me">ひだまりラジオ</div>
+        </div>
+      </div>
+      <p class="cap">① 1行貼ると、Claude が準備を進めます</p>
+    </div>
+    <div>
+      <div class="chat">
+        <div class="bar"><i></i><i></i><i></i>&nbsp;Claude ― Code（つぎの日）</div>
+        <div class="body">
+          <div class="msg me">ラジオを作って</div>
+          <div class="msg ai">昨日の録画「さくらさん × ひだまり」（46分）で作ります。<br><span class="ok">✓</span> ラジオにする了承を確かめました（31:02）<br><b>どこが面白かったですか？</b>（なければ「おまかせ」で）</div>
+          <div class="msg me">売り込まない話し方のところ</div>
+          <div class="msg ai">そこを主役にします。できたらお知らせしますね。</div>
+          <div class="msg ai">できました 🎉 8分12秒。stand.fm の<b>下書き</b>に入れました。中身を見て「投稿」を押してください。</div>
+        </div>
+      </div>
+      <p class="cap">② 毎回は「ラジオを作って」とひとこと</p>
+    </div>
+  </div>
+</section>
 
-  <article class="step">
-    <header><div class="no">2</div><div><h3>「Code」を開く</h3><span class="time">30秒</span></div></header>
-    <p>Claude のアプリの左上で <b>Code</b> を選び、新しい会話を始めます。フォルダを聞かれたら「書類」など、どこでもOKです。</p>
-  </article>
+<!-- OUTPUTS -->
+<section>
+  <h2>できあがるもの</h2>
+  <p class="sub">聞いてそのまま配信できる番組と、貼るだけの説明文。</p>
+  <div class="outs">
+    <div>
+      <div class="player"><div class="pl">▶</div><div class="wave"></div><span>8:12</span></div>
+      <ul class="order">
+        <li class="g">冒頭のことば</li><li>ゲストの名言</li><li class="g">ジングル</li><li>タイトル</li><li class="g">「あなたにも〜ありませんか」</li><li>ゲストの話</li><li class="g">ポイントの効果音</li><li>締めと問いかけ</li><li class="g">プレゼントの案内</li>
+      </ul>
+      <p style="color:var(--sub);font-size:15px;margin-top:12px">台本は「脳汁王子流」：聴く人の今日の場面から入り、謎を置いて、たとえ話ひとつで答える。短い相づちは自動で削り、話の山だけをつなぎます。</p>
+    </div>
+    <div class="draft">
+      <div class="h">stand.fm <span>下書き</span></div>
+<pre>売り込まない人が、選ばれる。｜ひだまりラジオ
 
-  <article class="step">
-    <header><div class="no">3</div><div><h3>この1行を貼って、送る</h3><span class="time">あとは20〜30分待つだけ</span></div></header>
-    <div class="code big"><code>https://matuoka1981-design.github.io/noujiru-radio-factory/start.md を読んで、そのとおりにラジオ工場を入れて準備して</code><button>コピー</button></div>
-    <p>このあと Claude が：</p>
-    <ul>
-      <li>ラジオ工場・音の道具・文字起こし・ナレーションの声（VOICEVOX）を入れます</li>
-      <li>番組名など<b>5つの質問</b>をします → 答えるだけ（わからなければ「おまかせ」）</li>
-    </ul>
-    <div class="tip">途中で「許可しますか？」のボタンが出たら<b>許可</b>を押してください。VOICEVOX が開いて利用規約が出たら、読んで同意してください。</div>
-  </article>
+お客さんに「売り込まれた」と思われるのが怖くて、言いたいことを飲み込んでいませんか。
 
-  <p class="sub" style="margin-top:22px">準備が終わったら、<b>新しい会話</b>で「ラジオを作って」と言うだけです。</p>
+🎁 無料のプレゼント
+https://…
 
-  <details style="margin-top:24px"><summary>自分で1つずつ入れたい人向け（ターミナルを使う方法）</summary>
-    <ol>
-      <li>ターミナルで <code>curl -fsSL https://claude.ai/install.sh | bash</code></li>
-      <li><code>claude plugin marketplace add matuoka1981-design/noujiru-radio-factory</code></li>
-      <li><code>claude plugin install radio-factory@noujiru-radio-factory</code></li>
-      <li><code>claude</code> を開いて「ラジオ工場の準備をして」</li>
-    </ol>
-    <p>Zoom のクラウド録画から取りたい人は、準備のあとで Claude に「クラウド録画を使いたい」と言うと、鍵の作り方を案内します。</p>
+◻︎ もくじ
+0:00 オープニング
+0:31 売り込みが、怖い …
+
+この番組は、脳汁マーケティング研究所が応援しています。</pre>
+      <div class="post">あとは、あなたが <span>投稿</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- COST -->
+<section>
+  <h2>用意するもの・費用</h2>
+  <p class="sub">ラジオ工場は無料。必要なのは Claude の有料プランだけです。</p>
+  <table class="cost">
+    <tr><th>ラジオ工場</th><td><span class="free">無料</span></td></tr>
+    <tr><th>Claude</th><td>有料プラン（Pro 以上）が必要</td></tr>
+    <tr><th>パソコン</th><td>Mac（Apple シリコン：M1 以降）。Windows はまだ</td></tr>
+    <tr><th>Zoom</th><td><span class="free">無料プランでOK</span>。「このコンピューターにレコーディング」で録るだけ</td></tr>
+    <tr><th>配信先（stand.fm）</th><td><span class="free">無料</span>のアカウント</td></tr>
+    <tr><th>ナレーションの声</th><td><span class="free">無料</span>（VOICEVOX。Claude が入れます）</td></tr>
+  </table>
+</section>
+
+<!-- RULES -->
+<section>
+  <h2>安心のための3つの決まり</h2>
+  <p class="sub">勝手に公開したり、ゲストに迷惑をかけたりしません。</p>
+  <div class="rules">
+    <div class="rule"><b>🤝 ゲストの了承を確かめる</b>「ラジオにしていい？」の返事が録音に無ければ、ゲストの声は使わず、確認の文面を作って止まります。</div>
+    <div class="rule"><b>✋ 投稿はあなたが押す</b>stand.fm は「下書き保存」まで。公開のボタンは、いつもあなたが押します。</div>
+    <div class="rule"><b>🔒 パスワードは使わない</b>入れるのは、ラジオ工場・公式の音の道具・VOICEVOX の公式配布だけ。パスワードも鍵もいりません。</div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <h2>よくある質問</h2>
+  <details><summary>パソコンが苦手でも使えますか？</summary><p>はい。はじめに1行貼るだけで、あとは Claude に日本語で話しかけるだけです。わからないときは、Claude に「〇〇がわからない」と聞いてください。</p></details>
+  <details><summary>「Code」ってなに？</summary><p>Claude のアプリの中にある、パソコンの作業を手伝ってくれるモードです。アプリの左上で選べます。むずかしいことは Claude がやるので、あなたは話しかけるだけです。</p></details>
+  <details><summary>Zoom の録画はどうすればいい？</summary><p>対談のとき「レコーディング」→「このコンピューターにレコーディング」を押すだけ。Mac の「書類」→「Zoom」に保存された録画を、ラジオ工場が見つけます。手元の録音ファイル（m4a・mp3・mp4 など）を Claude の画面にドラッグしても作れます。</p></details>
+  <details><summary>ゲストの了承は、どう取ればいい？</summary><p>対談の最後に「今日の話、ラジオにしてもいいですか？」と聞いて、返事を録音に残すのがいちばん確かです。最後に確かめるのはあなたです。</p></details>
+  <details><summary>作った番組は、自分の商売に使っていい？</summary><p>はい。作った音声・台本・説明文は、あなた（と出演した人）のものです。冒頭の「この番組は、脳汁マーケティング研究所が、応援しています！」と説明文の応援表記は残してください。くわしくは<a href="https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md">利用規約</a>へ。</p></details>
+  <details><summary>Windows で使えますか？</summary><p>まだ使えません。いまは Apple シリコン（M1 以降）の Mac だけです。</p></details>
+  <details class="manual"><summary>（くわしい人向け）ターミナルで自分で入れる方法</summary>
+    <p><code>claude plugin marketplace add matuoka1981-design/noujiru-radio-factory</code><br><code>claude plugin install radio-factory@noujiru-radio-factory</code><br>そのあと <code>claude</code> で「ラジオ工場の準備をして」。クラウド録画を使いたい人は「クラウド録画を使いたい」と言えば、Zoom の鍵の作り方を案内します。</p>
   </details>
 </section>
 
-<section id="everytime">
-  <h2>毎回の使い方</h2>
-  <p class="sub">準備が終われば、あなたがするのは色のついた4つだけ。</p>
-  <div class="flow">
-    <div class="you"><b>Zoom で対談</b>「このコンピューターにレコーディング」で録って、「ラジオにしていい？」と聞いておく</div>
-    <div class="you"><b>「ラジオを作って」</b>Claude にひとこと</div>
-    <div class="you"><b>一問に答える</b>「どこが面白かった？」</div>
-    <div><b>おまかせ</b>台本・音声・聞き直し・説明文</div>
-    <div class="you"><b>投稿を押す</b>stand.fm の下書きを見て</div>
+<!-- FINAL CTA -->
+<div class="final">
+  <h2>話すだけで、あなたの番組ができる。</h2>
+  <p>次の対談から、ラジオにしてみませんか。</p>
+  <div class="oneline">
+    <p class="lbl"><span>これだけ</span>Claude の「Code」に貼って、送る</p>
+    <div class="txt">https://matuoka1981-design.github.io/noujiru-radio-factory/start.md を読んで、そのとおりにラジオ工場を入れて準備して</div>
+    <button class="copy">この1行をコピー</button>
   </div>
-  <p class="tip" style="margin-top:16px">ゲストの声を使うのは、配信の了承が取れた回だけ。録音の中に了承が見つからないときは、ゲストに送る確認文を作って止まります。</p>
-</section>
-
-<section id="faq" class="faq">
-  <h2>よくある質問</h2>
-  <details><summary>お金はかかりますか？</summary>ラジオ工場は無料です。必要なのは Claude の有料プラン（Pro 以上）だけ。Zoom は無料プランでも使えます（この Mac に録画するため）。VOICEVOX と stand.fm も無料です。</details>
-  <details><summary>パソコンが苦手でも使えますか？</summary>はい。はじめに1行貼るだけで、あとは Claude に日本語で話しかけるだけです。わからないところは Claude に「〇〇がわからない」と聞いてください。</details>
-  <details><summary>Windows で使えますか？</summary>まだ使えません。いまは Apple シリコン（M1 以降）の Mac だけです。</details>
-  <details><summary>作った番組は、自分の商売に使っていい？</summary>はい。作った音声・台本・説明文は、あなた（と出演した人）のものです。冒頭の「この番組は、脳汁マーケティング研究所が、応援しています！」と説明文の応援表記は残してください。くわしくは<a href="https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md">利用規約</a>へ。</details>
-  <details><summary>ゲストの了承は、どう取ればいい？</summary>対談の最後に「今日の話、ラジオにしてもいいですか？」と聞いて、録音に返事を残すのがいちばん確かです。ラジオ工場は録音の中からその返事を探します。最後に確かめるのはあなたです。</details>
-  <details><summary>勝手に公開されませんか？</summary>されません。ラジオ工場は stand.fm の「下書き保存」までで止まります。「投稿する」は、いつもあなたが押します。</details>
-  <details><summary>Zoom の録画は、どこから取るの？</summary>Zoom で「このコンピューターにレコーディング」を押すと、Mac の「書類」→「Zoom」に保存されます。ラジオ工場はそこから新しい録画を見つけます。手元の録音ファイル（m4a・mp3・mp4 など）を Claude の画面にドラッグしても作れます。</details>
-  <details><summary>入れるものは安全？</summary>入れるのは、ラジオ工場（GitHub で公開）・Python の公式パッケージ置き場（PyPI）の音の道具と文字起こし・VOICEVOX の公式配布だけです。パスワードは使いません。</details>
-</section>
+</div>
 </main>
 
 <footer>
   この仕組みは、<a href="https://noujiru-marketing.com">脳汁マーケティング研究所</a>が応援しています。<br>
   <a href="https://github.com/matuoka1981-design/noujiru-radio-factory">GitHub</a> ・ <a href="https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md">利用規約</a>
 </footer>
-<div class="toast" id="toast">コピーしました</div>
+<div class="toast" id="toast">コピーしました。Claude の「Code」に貼ってください</div>
 
 <script>
-document.querySelectorAll('.code button').forEach(b=>b.addEventListener('click',async()=>{
-  const t=b.parentElement.querySelector('code').innerText;
-  try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector('code'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
-  const s=document.getElementById('toast');s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1400);
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const el=b.parentElement.querySelector('.txt'), t=el.innerText.trim();
+  try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);try{document.execCommand('copy')}catch(_){}}
+  const s=document.getElementById('toast');s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1800);
+  const o=b.textContent;b.textContent='✓ コピーしました';b.classList.add('done');setTimeout(()=>{b.textContent=o;b.classList.remove('done')},1800);
 }));
 </script>
 </body>
