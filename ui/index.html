@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラジオ工場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff8ee; --card:#ffffff; --ink:#2a2118; --sub:#7a6a58; --line:#f0e2cc;
+  --brand:#ff8a1f; --brand-d:#e06a00; --ok:#20a86b; --warn:#f2a900; --ng:#e04848; --soft:#fff1dc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;font-weight:500;line-height:1.7}
+header{background:var(--ink);color:#fff;padding:18px 16px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;font-size:24px}
+.logo h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.04em}
+.logo p{margin:0;font-size:13px;opacity:.8}
+.steps{display:flex;gap:8px;margin:22px auto 8px;padding:0 16px;max-width:880px}
+.step{flex:1;border:0;background:#fff;border-radius:14px;padding:10px 6px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer;box-shadow:0 1px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.step b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--sub);font-size:14px}
+.step.on{color:var(--ink);box-shadow:0 0 0 3px var(--brand) inset}
+.step.on b{background:var(--brand);color:#fff}
+.step.done b{background:var(--ok);color:#fff}
+main{max-width:880px;margin:0 auto;padding:8px 16px 40px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 2px 0 var(--line)}
+h2{font-size:22px;margin:6px 0 4px;font-weight:900}
+.lead{color:var(--sub);margin:0 0 6px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+label small{font-weight:500;color:var(--sub);margin-left:6px}
+input,textarea,select{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fffdf9}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand)}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
+.btn:hover{background:var(--brand-d)}
+.btn.big{width:100%;padding:18px;font-size:20px;margin-top:18px}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.small{padding:8px 14px;font-size:14px;border-radius:10px;flex:0 0 auto}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.dot{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:grid;place-items:center;color:#fff;font-weight:900}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.ng{background:var(--ng)}
+.checks .t{flex:1}
+.checks .t small{display:block;color:var(--sub)}
+.recs{display:grid;gap:12px}
+.rec{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:14px}
+.rec .date{width:64px;text-align:center;background:var(--soft);border-radius:12px;padding:6px 0;font-weight:900;line-height:1.2}
+.rec .date small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.rec .info{flex:1}
+.rec .info b{display:block;font-size:17px}
+.badge{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:2px 10px;margin-right:6px}
+.badge.ok{background:#e3f6ec;color:var(--ok)} .badge.warn{background:#fff4d6;color:#a87500} .badge.gray{background:#f2ede6;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.prog{list-style:none;padding:0;margin:14px 0 0}
+.prog li{display:flex;gap:12px;align-items:center;padding:10px 0}
+.prog .dot{width:26px;height:26px;flex-basis:26px;font-size:13px}
+.prog .dot.wait{background:var(--line);color:var(--sub)}
+.prog .dot.run{background:var(--brand);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,138,31,.15)}}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:46%;background:var(--brand);border-radius:99px}
+.player{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:18px;padding:16px}
+.player .play{width:56px;height:56px;border-radius:50%;background:var(--brand);border:0;color:#fff;font-size:22px;cursor:pointer}
+.player .wave{flex:1;height:36px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px);mask:linear-gradient(90deg,#000 35%,rgba(0,0,0,.35) 35%);border-radius:6px}
+.copybox{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:15px;background:#fffdf9;max-height:180px;overflow:auto}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
+.keys{display:none;margin-top:10px;background:var(--soft);border-radius:14px;padding:14px}
+.keys.on{display:block}
+.keys ol{margin:0 0 8px;padding-left:20px}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:10px 16px 30px}
+footer a{color:var(--brand-d)}
+@media (max-width:600px){
+  .step{font-size:12px}
+  h2{font-size:19px}
+  .card{padding:18px}
+  .rec{flex-wrap:wrap}
+  .rec .btn{width:100%}
+  .row{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap logo">
+  <div class="mark">📻</div>
+  <div><h1>ラジオ工場</h1><p>Zoom で話すだけ。ラジオは、あとは自動でできあがり。</p></div>
+</div></header>
+
+<nav class="steps" id="steps">
+  <button class="step on" data-go="0"><b>1</b>準備</button>
+  <button class="step" data-go="1"><b>2</b>えらぶ</button>
+  <button class="step" data-go="2"><b>3</b>つくる</button>
+  <button class="step" data-go="3"><b>4</b>できあがり</button>
+</nav>
+
+<main>
+<!-- 1 準備 -->
+<section class="on">
+  <div class="card">
+    <h2>あなたの番組を教えてください</h2>
+    <p class="lead">はじめの1回だけ。あとで変えられます。</p>
+    <label>番組名</label>
+    <input value="ひだまりラジオ">
+    <label>あなたの呼び方<small>ナレーションが「聞き手は〇〇」と紹介します</small></label>
+    <input value="ひだまり">
+    <label>最後に案内するURL<small>無料プレゼント・公式LINE など</small></label>
+    <input value="https://lin.ee/xxxxxx">
+    <label>ナレーションの声</label>
+    <div class="row"><select><option>四国めたん（明るい女性）</option><option>青山龍星（落ち着いた男性）</option><option>春日部つむぎ（元気）</option></select>
+    <button class="btn ghost small">▶ 聞いてみる</button></div>
+    <label>番組の音楽<small>なければ、そのままでOK（既定のジングル）</small></label>
+    <div class="row"><input value="既定のジングル" readonly><button class="btn ghost small">ファイルをえらぶ</button></div>
+  </div>
+
+  <div class="card">
+    <h2>道具のチェック</h2>
+    <p class="lead">緑になれば準備完了。赤はボタンを押すと案内が出ます。</p>
+    <ul class="checks">
+      <li><span class="dot ok">✓</span><span class="t">音を組み立てる道具<small>入っています</small></span></li>
+      <li><span class="dot ok">✓</span><span class="t">文字起こし<small>入っています</small></span></li>
+      <li><span class="dot warn">!</span><span class="t">ナレーションの声（VOICEVOX）<small>アプリが起動していません</small></span><button class="btn small">起動する</button></li>
+      <li><span class="dot ng">×</span><span class="t">Zoom とのつなぎ<small>3つの鍵を入れると、録画を自動で取ってきます</small></span><button class="btn small" onclick="document.getElementById('keys').classList.toggle('on')">つなぐ</button></li>
+    </ul>
+    <div class="keys" id="keys">
+      <ol>
+        <li>Zoom のサイトで「アプリを作る」（<a href="#">手順を絵で見る</a>・5分）</li>
+        <li>出てきた3つを、下にそのまま貼る（チャットには貼りません）</li>
+      </ol>
+      <input type="password" placeholder="Account ID"><br><br>
+      <input type="password" placeholder="Client ID"><br><br>
+      <input type="password" placeholder="Client Secret">
+      <button class="btn big">つなぐ</button>
+    </div>
+    <button class="btn big" data-go="1">準備OK、録画をえらぶ →</button>
+  </div>
+</section>
+
+<!-- 2 録画をえらぶ -->
+<section>
+  <div class="card">
+    <h2>どの対談をラジオにしますか？</h2>
+    <p class="lead">Zoom のクラウド録画から、自動で取ってきました。</p>
+    <div class="recs">
+      <div class="rec"><div class="date">12/15<small>46分</small></div>
+        <div class="info"><b>さくらさん × ひだまり 対談</b><span class="badge ok">✓ ラジオにする了承あり</span><span class="badge gray">新しい</span></div>
+        <button class="btn" data-go="2">この回で作る</button></div>
+      <div class="rec"><div class="date">12/12<small>61分</small></div>
+        <div class="info"><b>はるとさん 打ち合わせ</b><span class="badge warn">? 了承が見つからない</span></div>
+        <button class="btn ghost">確認文を作る</button></div>
+      <div class="rec"><div class="date">12/08<small>38分</small></div>
+        <div class="info"><b>みゆきさん × ひだまり 対談</b><span class="badge gray">ラジオにしました</span></div>
+        <button class="btn ghost">もう一度見る</button></div>
+    </div>
+    <div class="note">💡 了承が見つからない回は、ゲストの声を使いません。ゲストに送る確認文（LINEにそのまま貼れる）を作ります。</div>
+  </div>
+</section>
+
+<!-- 3 つくる -->
+<section>
+  <div class="card">
+    <h2>どこが面白かったですか？</h2>
+    <p class="lead">ひとことでOK。そこを、この回の主役にします。</p>
+    <textarea rows="3">お客さんが「売り込まれた」と感じない話し方のところ</textarea>
+    <div class="chips"><button class="chip">おまかせ</button><button class="chip">最後のほう</button><button class="chip">ゲストの失敗談</button></div>
+    <button class="btn big">▶ ラジオを作る</button>
+  </div>
+  <div class="card">
+    <h2>いま作っています</h2>
+    <p class="lead">画面を閉じても大丈夫。できたらお知らせします（あと20分ほど）。</p>
+    <div class="bar"><i></i></div>
+    <ul class="prog">
+      <li><span class="dot ok">✓</span>録画を取ってきた</li>
+      <li><span class="dot ok">✓</span>ラジオにする了承を確かめた（31:02「ぜひラジオに」）</li>
+      <li><span class="dot run">…</span>文字起こし中</li>
+      <li><span class="dot wait">4</span>台本を書く（あなたの「面白かった」を主役に）</li>
+      <li><span class="dot wait">5</span>音声を組み立てる（ジングル・ナレーション・ポイントの効果音）</li>
+      <li><span class="dot wait">6</span>聞き直して、読み間違いを直す</li>
+      <li><span class="dot wait">7</span>stand.fm の説明文を作る</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 できあがり -->
+<section>
+  <div class="card">
+    <h2>できあがりました 🎉</h2>
+    <p class="lead">「売り込まない人が、選ばれる。」｜ひだまりラジオ（8分12秒）</p>
+    <div class="player"><button class="play">▶</button><div class="wave"></div><span>2:41 / 8:12</span></div>
+    <label>stand.fm のタイトル</label>
+    <div class="row"><input value="売り込まない人が、選ばれる。｜ひだまりラジオ" readonly><button class="btn small">コピー</button></div>
+    <label>説明文</label>
+    <div class="copybox">お客さんに「売り込まれた」と思われるのが怖くて、言いたいことを飲み込んでいませんか。
+
+🎁 無料のプレゼント
+https://lin.ee/xxxxxx
+
+◻︎ もくじ
+0:00 オープニング
+0:31 売り込みが、怖い
+…
+
+この番組は、脳汁マーケティング研究所が応援しています。
+https://noujiru-marketing.com</div>
+    <div class="row" style="margin-top:10px"><button class="btn small">説明文をコピー</button><button class="btn ghost small">音声ファイルを開く</button></div>
+    <a class="btn big" href="#">stand.fm の下書きに入れる</a>
+    <div class="note">✋ 「投稿する」ボタンは、あなたが押します。下書きの中身を見てから、いつでもどうぞ。</div>
+  </div>
+</section>
+</main>
+
+<footer>この仕組みは、<a href="https://noujiru-marketing.com">脳汁マーケティング研究所</a>が応援しています。</footer>
+
+<script>
+const secs=[...document.querySelectorAll('main section')], steps=[...document.querySelectorAll('.step')];
+function go(n){secs.forEach((s,i)=>s.classList.toggle('on',i===n));steps.forEach((s,i)=>{s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)});window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(+b.dataset.go)}});
+const h=/^#s([1-4])$/.exec(location.hash);if(h)go(h[1]-1);
+</script>
+</body>
+</html>
