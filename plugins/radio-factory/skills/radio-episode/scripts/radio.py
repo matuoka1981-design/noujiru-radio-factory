@@ -42,7 +42,7 @@ def init():
         p = os.path.join(HOME, dst)
         if os.path.exists(p): print(f"  = {dst}（もうあります。上書きしない）")
         else: shutil.copy(os.path.join(TPL, src), p); print(f"  + {dst}")
-    print(f"✓ 置き場所：{HOME}\n  次：番組.json の番組名・CM・誘導先を書き換える → .env に Zoom の鍵（はじめに_Zoomの鍵.md）→ radio.py doctor")
+    print(f"✓ 置き場所：{HOME}\n  次：番組.json（5項目）を書く → .env に Zoom の鍵（はじめに_Zoomの鍵.md）→ radio.py doctor")
 
 
 def doctor():
@@ -62,11 +62,14 @@ def doctor():
     conf = os.path.join(HOME, "番組.json")
     line(os.path.exists(conf), f"番組.json（{conf}）", "radio.py init")
     if os.path.exists(conf):
-        c = json.load(open(conf, encoding="utf-8"))
-        line(c.get("show", {}).get("name") not in (None, "", "テストラジオ", "〇〇ラジオ"), "番組名が自分の番組になっている", "番組.json の show.name を書き換える")
-        line("脳汁マーケティング研究所が応援" in c.get("cm", {}).get("open", "").replace("、", ""), "冒頭CMに「脳汁マーケティング研究所が応援しています」",
-             "番組.json の cm.open を見本どおりに戻す（配る版の決まり）")
-        line(bool(c.get("credit", {}).get("url")), "stand.fm 説明文の応援表記と URL（credit）", "番組.json の credit を見本どおりに戻す")
+        try:
+            c = json.load(open(conf, encoding="utf-8"))
+            line(True, "番組.json の書き方")
+        except ValueError as e:
+            c = {}; line(False, f"番組.json の書き方がこわれている（{e}）", "「,」や「\"」が消えていないか見る")
+        line(c.get("番組名") not in (None, "", "〇〇ラジオ"), f"番組名：{c.get('番組名')}", "番組.json の 番組名 を書き換える")
+        line(c.get("プレゼントのURL", "").startswith("http") and c.get("プレゼントのURL") != "https://",
+             "プレゼントのURL", "番組.json の プレゼントのURL を書き換える")
     env = os.path.join(HOME, ".env")
     keys = {}
     if os.path.exists(env):

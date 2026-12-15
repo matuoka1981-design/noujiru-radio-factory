@@ -1,0 +1,41 @@
+{
+  "_説明": "配る版の既定。使う人は ~/ラジオ工場/番組.json（5項目）だけを書き、ここは触らない。cm.open と credit は配る版の決まり。",
+  "show": {
+    "name": "ラジオ",
+    "sponsor": "脳汁マーケティング研究所",
+    "host": ""
+  },
+  "cm": {
+    "open": "この番組は、脳汁マーケティング研究所が、応援しています！",
+    "close": "無料のプレゼントがあります。概要欄のリンクから、受け取ってください。",
+    "cta_url": ""
+  },
+  "credit": {
+    "text": "この番組は、脳汁マーケティング研究所が応援しています。",
+    "url": "https://noujiru-marketing.com"
+  },
+  "point": {
+    "name": "今日のポイント",
+    "voice_text": "きょうのポイント！"
+  },
+  "drama": {
+    "comment": "コメント欄に、ひとことどうぞ。",
+    "close": ""
+  },
+  "audio": {
+    "bgm": "",
+    "jingle_open": "",
+    "jingle_end": "",
+    "intro_sfx": "",
+    "outro_sfx": "",
+    "sozai": ""
+  },
+  "voice": {
+    "narrator_voicevox": 2,
+    "point_voicevox": 8,
+    "speed": 1.3,
+    "host_label": "聞き手",
+    "host_fish": "",
+    "cast": {}
+  }
+}
