@@ -9,18 +9,25 @@
 
 使い方：
     radio.py init                       はじめの1回：置き場所と見本を作る
+    radio.py tools                      足りない道具（ffmpeg・文字起こし・VOICEVOX）を自動で入れる
     radio.py doctor                     道具がそろっているか確かめる
-    radio.py zoom check|list|get …      Zoom の録画（zoom_fetch.py と同じ引数）
+    radio.py local list                 この Mac に保存された Zoom の録画（~/Documents/Zoom）を新しい順に
+    radio.py local get <番号> --to "〇〇さん回"   その録画の音声を回のフォルダへ
+    radio.py add <音声か動画のファイル> --to "〇〇さん回"   どんな録音でも回のフォルダへ
+    radio.py zoom check|list|get …      Zoom のクラウド録画（鍵がある人だけ。zoom_fetch.py と同じ引数）
     radio.py consent "〇〇さん回"        公開の了承の候補を拾う → 了承チェック.md
     radio.py transcribe "〇〇さん回"     文字起こし → cues_lib.tsv / cues_view.txt
     radio.py build "〇〇さん回/ep.py"    台本スクリプトから音声を作り、stand.fm 用 mp3 を回のフォルダに置く
 """
-import glob, json, os, shutil, subprocess, sys, urllib.request
+import datetime, glob, json, os, platform, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(HERE, "..", "templates")
 HOME = os.path.abspath(os.path.expanduser(os.environ.get("RADIO_HOME") or "~/ラジオ工場"))
 WORK = os.path.join(HOME, "_作業")
+BIN = os.path.join(HOME, "bin")  # tools が入れる ffmpeg / ffprobe（brew が無い人向け）
+os.environ["PATH"] = os.pathsep.join([BIN, "/opt/homebrew/bin", "/usr/local/bin", os.environ.get("PATH", "")])
+ZOOM_LOCAL = os.path.expanduser(os.environ.get("ZOOM_LOCAL_DIR") or "~/Documents/Zoom")
 ENV = dict(os.environ, RADIO_HOME=HOME, RADIO_WORK=WORK, PYTHONPATH=HERE)
 ENV.setdefault("RADIO_SHOW", os.path.join(HOME, "番組.json"))
 
@@ -42,7 +49,7 @@ def init():
         p = os.path.join(HOME, dst)
         if os.path.exists(p): print(f"  = {dst}（もうあります。上書きしない）")
         else: shutil.copy(os.path.join(TPL, src), p); print(f"  + {dst}")
-    print(f"✓ 置き場所：{HOME}\n  次：番組.json（5項目）を書く → .env に Zoom の鍵（はじめに_Zoomの鍵.md）→ radio.py doctor")
+    print(f"✓ 置き場所：{HOME}\n  次：番組.json（5項目）を書く → radio.py tools（道具を自動で入れる）")
 
 
 def doctor():
@@ -51,14 +58,14 @@ def doctor():
         nonlocal ok
         ok &= good; print(("  ✓ " if good else "  ✗ ") + msg + ("" if good or not fix else f"\n      → {fix}"))
     line(sys.version_info >= (3, 9), f"Python {sys.version.split()[0]}", "Python 3.9 以上を入れてください")
-    line(bool(shutil.which("ffmpeg")) and bool(shutil.which("ffprobe")), "ffmpeg / ffprobe", "brew install ffmpeg")
+    line(bool(shutil.which("ffmpeg")) and bool(shutil.which("ffprobe")), "ffmpeg / ffprobe", "radio.py tools")
     has_whisper = subprocess.call([sys.executable, "-c", "import mlx_whisper"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
-    line(has_whisper, "mlx_whisper（文字起こし。Apple シリコンの Mac）", f"{sys.executable} -m pip install mlx-whisper")
+    line(has_whisper, "mlx_whisper（文字起こし。Apple シリコンの Mac）", "radio.py tools")
     try:
         urllib.request.urlopen("http://127.0.0.1:50021/version", timeout=3).read()
         line(True, "VOICEVOX（ナレーションの声）")
     except Exception:
-        line(False, "VOICEVOX が起動していない", "https://voicevox.hiroshiba.jp/ から入れて、アプリを起動しておく")
+        line(False, "VOICEVOX が起動していない", "radio.py tools（入っていなければ入れて、起動する）")
     conf = os.path.join(HOME, "番組.json")
     line(os.path.exists(conf), f"番組.json（{conf}）", "radio.py init")
     if os.path.exists(conf):
@@ -76,10 +83,155 @@ def doctor():
         for l in open(env, encoding="utf-8"):
             if "=" in l and not l.strip().startswith("#"):
                 k, v = l.split("=", 1); keys[k.strip()] = bool(v.strip())
-    line(all(keys.get(k) for k in ("ZOOM_ACCOUNT_ID", "ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET")),
-         "Zoom の鍵（中身は表示しない）", "はじめに_Zoomの鍵.md の手順で .env に入れる")
+    if all(keys.get(k) for k in ("ZOOM_ACCOUNT_ID", "ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET")):
+        print("  ✓ Zoom のクラウド録画の鍵（中身は表示しない）")
+    else:
+        print(f"  ・ Zoom の鍵なし → この Mac に保存した録画（{ZOOM_LOCAL}）か、録音ファイルを使います（これでOK）")
     print("✓ そろっています" if ok else "✗ 上の ✗ を直してから、もう一度 radio.py doctor")
     return 0 if ok else 1
+
+
+def _say(m): print(m, flush=True)
+
+
+def _dl(url, dst):
+    _say(f"  ダウンロード中：{url.split('/')[-1]}")
+    req = urllib.request.Request(url, headers={"User-Agent": "radio-factory"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dst, "wb") as f:
+        shutil.copyfileobj(r, f, 1 << 20)
+
+
+def _voicevox_up(wait=0):
+    for i in range(max(1, wait)):
+        try:
+            urllib.request.urlopen("http://127.0.0.1:50021/version", timeout=3).read(); return True
+        except Exception:
+            if wait: __import__("time").sleep(1)
+    return False
+
+
+def _voicevox_app():
+    for d in ("/Applications", os.path.expanduser("~/Applications")):
+        p = os.path.join(d, "VOICEVOX.app")
+        if os.path.exists(p): return p
+    return None
+
+
+def _pip(pkg):
+    """--user で入れる（仮想環境の中なら --user なし）。sudo は使わない"""
+    user = [] if sys.prefix != getattr(sys, "base_prefix", sys.prefix) else ["--user"]
+    return subprocess.call([sys.executable, "-m", "pip", "install", *user, "--quiet", "--disable-pip-version-check", pkg])
+
+
+def _install_ffmpeg():
+    _say("… ffmpeg を入れます（Python の公式パッケージ置き場 PyPI の imageio-ffmpeg から）")
+    _pip("imageio-ffmpeg")
+    exe = subprocess.check_output([sys.executable, "-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"], text=True).strip()
+    os.makedirs(BIN, exist_ok=True)
+    link = os.path.join(BIN, "ffmpeg")
+    if os.path.lexists(link): os.remove(link)
+    os.symlink(exe, link)
+    if not shutil.which("ffprobe"):
+        shutil.copy(os.path.join(HERE, "ffprobe_lite.py"), os.path.join(BIN, "ffprobe"))
+        os.chmod(os.path.join(BIN, "ffprobe"), 0o755)
+    _say("✓ ffmpeg を入れました" if shutil.which("ffmpeg") and shutil.which("ffprobe") else "✗ ffmpeg を入れられませんでした")
+
+
+def tools():
+    """足りない道具を入れる。sudo（パスワード）は使わない。入れる先：ffmpeg→~/ラジオ工場/bin、文字起こし→pip --user、VOICEVOX→~/Applications"""
+    if platform.system() != "Darwin": sys.exit("✗ いまは Mac だけです")
+    arm = platform.machine() == "arm64"
+    os.makedirs(BIN, exist_ok=True)
+    # 1. ffmpeg / ffprobe
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        _say("✓ ffmpeg はもう入っています")
+    elif shutil.which("brew"):
+        _say("… ffmpeg を Homebrew で入れます"); subprocess.call(["brew", "install", "ffmpeg"])
+    else:
+        _install_ffmpeg()
+    # 2. 文字起こし（mlx_whisper。Apple シリコンだけ）
+    if subprocess.call([sys.executable, "-c", "import mlx_whisper"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0:
+        _say("✓ 文字起こしの道具はもう入っています")
+    elif not arm:
+        _say("✗ 文字起こし（mlx_whisper）は Apple シリコン（M1 以降）の Mac だけです")
+    else:
+        _say("… 文字起こしの道具を入れます（数分）")
+        _pip("mlx-whisper")
+    # 3. VOICEVOX（公式の GitHub リリースから、エンジン同梱版）
+    if _voicevox_up():
+        _say("✓ VOICEVOX は起動しています")
+    else:
+        app = _voicevox_app()
+        if not app:
+            _say("… VOICEVOX を入れます（公式の配布から。約2GBなので、しばらくかかります）")
+            rel = json.load(urllib.request.urlopen(urllib.request.Request(
+                "https://api.github.com/repos/VOICEVOX/voicevox/releases/latest", headers={"User-Agent": "radio-factory"}), timeout=30))
+            want = re.compile(r"^VOICEVOX-CPU\.[\d.]+-" + ("arm64" if arm else "x64") + r"\.dmg$")
+            url = next(a["browser_download_url"] for a in rel["assets"] if want.match(a["name"]))
+            with tempfile.TemporaryDirectory() as t:
+                dmg = os.path.join(t, "voicevox.dmg"); _dl(url, dmg)
+                mnt = os.path.join(t, "mnt"); os.makedirs(mnt)
+                subprocess.check_call(["hdiutil", "attach", "-nobrowse", "-quiet", "-mountpoint", mnt, dmg])
+                try:
+                    os.makedirs(os.path.expanduser("~/Applications"), exist_ok=True)
+                    src = glob.glob(os.path.join(mnt, "*.app"))[0]
+                    app = os.path.expanduser("~/Applications/VOICEVOX.app")
+                    subprocess.check_call(["ditto", src, app])
+                finally:
+                    subprocess.call(["hdiutil", "detach", "-quiet", mnt])
+            _say(f"✓ VOICEVOX を入れました（{app}）")
+        _say("… VOICEVOX を起動します（はじめての起動は1〜2分かかります）")
+        subprocess.call(["open", "-g", app])
+        _say("✓ VOICEVOX が起動しました" if _voicevox_up(wait=180) else
+             "✗ VOICEVOX が応答しません。開いた VOICEVOX の画面に「利用規約」などが出ていたら、確かめて進めてください")
+    return doctor()
+
+
+def _audio_into(src, name):
+    """録音（m4a/mp4/mp3/wav など）を <回>/src/ に m4a で置く"""
+    d = name if os.path.isabs(name) else os.path.join(HOME, name)
+    os.makedirs(os.path.join(d, "src"), exist_ok=True)
+    dst = os.path.join(d, "src", "recording.m4a")
+    if src.lower().endswith(".m4a"): shutil.copy(src, dst)
+    else: subprocess.check_call(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "96k", dst])
+    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", dst]))
+    _say(f"✓ {os.path.basename(d)}/src/recording.m4a（{int(dur // 60)}分{int(dur % 60)}秒）")
+    return d
+
+
+def _local_list():
+    """~/Documents/Zoom の録画フォルダ（新しい順）。音声だけのファイル（audio*.m4a）があればそれ、なければ mp4"""
+    out = []
+    for f in glob.glob(os.path.join(ZOOM_LOCAL, "*")):
+        if not os.path.isdir(f): continue
+        files = glob.glob(os.path.join(f, "*.m4a")) + glob.glob(os.path.join(f, "*.mp4"))
+        if not files: continue
+        # 音声だけの m4a（audio_only.m4a など）→ ほかの m4a → いちばん大きい mp4
+        best = sorted(files, key=lambda x: (not x.endswith(".m4a"), "audio" not in os.path.basename(x).lower(), -os.path.getsize(x)))[0]
+        out.append((os.path.getmtime(best), os.path.basename(f), best))
+    return sorted(out, reverse=True)
+
+
+def _done_path(): return os.path.join(HOME, ".取得済み.json")
+
+
+def local(rest):
+    sub = rest[0] if rest else "list"
+    items = _local_list()
+    done = json.load(open(_done_path())) if os.path.exists(_done_path()) else {}
+    if sub == "list":
+        if not items:
+            _say(f"（{ZOOM_LOCAL} に録画がありません。Zoom で「レコーディング」→「このコンピューターにレコーディング」で録ってください）"); return 1
+        for i, (t, name, p) in enumerate(items[:20], 1):
+            mark = f"［取得済み：{done[p]}］" if p in done else ""
+            _say(f"{i:>2}. {datetime.datetime.fromtimestamp(t):%Y-%m-%d %H:%M}  {name}  {mark}")
+        return 0
+    if sub == "get":
+        n = int(rest[1]); to = rest[rest.index("--to") + 1]
+        p = items[n - 1][2]; _audio_into(p, to)
+        done[p] = to; json.dump(done, open(_done_path(), "w"), ensure_ascii=False, indent=1)
+        return 0
+    sys.exit(__doc__)
 
 
 def transcribe(name):
@@ -109,6 +261,9 @@ def main():
     cmd, rest = a[0], a[1:]
     if cmd == "init": return init()
     if cmd == "doctor": return doctor()
+    if cmd == "tools": return tools()
+    if cmd == "local": return local(rest)
+    if cmd == "add": return 0 if _audio_into(os.path.expanduser(rest[0]), rest[rest.index("--to") + 1]) else 1
     if cmd == "zoom": return run("zoom_fetch.py", *rest)
     if cmd == "consent": return run("consent_scan.py", ep_dir(rest[0]))
     if cmd == "transcribe": return transcribe(rest[0])

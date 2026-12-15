@@ -1,0 +1,49 @@
+# ラジオ工場：はじめの準備（Claude が読む手順書）
+
+これは、使う人に「この手順どおりにラジオ工場を入れて準備して」と頼まれた Claude が読む手順書です。
+使う人は**ほぼ初心者**です。コマンドやファイルの話はせず、短い日本語で進み具合だけを伝えてください。
+ここに書いてある以外のことはしません。わからないこと・決められないことは、使う人に聞いてください。
+
+- ラジオ工場：https://github.com/matuoka1981-design/noujiru-radio-factory （無料。脳汁マーケティング研究所が応援しています）
+- 利用規約：https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md
+
+## 0. 最初に伝える
+「ラジオ工場の準備を始めます。20〜30分ほどかかります（ほとんど待つだけです）。途中で『許可』のボタンが出たら押してください。」
+
+## 1. 動く環境か確かめる
+- Mac で、Apple シリコン（`uname -m` が `arm64`）であること。違えば「いまは Apple シリコン（M1 以降）の Mac だけです」と伝えて終わる。
+- `python3 --version` が 3.9 以上で動くこと。
+  「コマンドライン・デベロッパ・ツール」のダイアログが出たら、使う人に「インストール」を押してもらい、終わってから続ける。
+
+## 2. ラジオ工場（Claude Code のプラグイン）を入れる
+1. `claude` コマンドがあれば：
+   ```
+   claude plugin marketplace add matuoka1981-design/noujiru-radio-factory
+   claude plugin install radio-factory@noujiru-radio-factory
+   ```
+   すでに入っていれば `claude plugin marketplace update noujiru-radio-factory` で最新にする。
+2. `claude` コマンドが無ければ（アプリだけ入れている人）：`~/.claude/settings.json` に次を**足す**（ほかの設定は消さない・変えない）。足す前に、何を足すかを使う人に1行で伝える。
+   ```json
+   "extraKnownMarketplaces": { "noujiru-radio-factory": { "source": { "source": "github", "repo": "matuoka1981-design/noujiru-radio-factory" } } },
+   "enabledPlugins": { "radio-factory@noujiru-radio-factory": true }
+   ```
+
+## 3. 準備の手順書を読む
+ラジオ工場の中の `skills/radio-setup/SKILL.md` を読み、その手順どおりに進める。
+- 2-1 で入れたとき：`~/.claude/plugins/cache/noujiru-radio-factory/radio-factory/*/`（いちばん新しい版）の中にある。
+- 見つからないとき（2-2 のとき）：公式の GitHub から取ってくる。
+  ```
+  mkdir -p ~/ラジオ工場/.本体 && curl -fsSL https://github.com/matuoka1981-design/noujiru-radio-factory/archive/refs/heads/main.tar.gz | tar xz -C ~/ラジオ工場/.本体 --strip-components=1
+  ```
+  → `~/ラジオ工場/.本体/plugins/radio-factory/` の中を使う。
+`radio.py` は `skills/radio-episode/scripts/radio.py`。
+
+## 4. 終わったら伝える
+- 「準備ができました 🎉」
+- 「Zoom で対談するときは『レコーディング』→『このコンピューターにレコーディング』。最後に『ラジオにしてもいいですか？』と聞いておいてください。」
+- 「録ったら、**新しい会話**で『ラジオを作って』と言ってください。」（プラグインは新しい会話から使えるようになるため）
+
+## 守ること
+- パスワードや鍵を、チャットに出さない・使う人に貼らせない。`sudo` は使わない。
+- 入れるものは、ラジオ工場（GitHub）・PyPI の公式パッケージ（imageio-ffmpeg・mlx-whisper）・VOICEVOX の公式配布だけ。
+- VOICEVOX や各サービスの利用規約への同意は、使う人が自分で行う（Claude が代わりに同意しない）。
