@@ -5,7 +5,7 @@
 対談の録画を選んで、ひとつの質問（「どこが面白かったですか？」）に答えるだけ。
 台本・音声・配信の説明文まで、Claude Code がまとめて作り、stand.fm の下書きに入れます。最後の「投稿」ボタンだけ、あなたが押します。
 
-👉 **使い方と導入チュートリアル（画像つき）：https://matuoka1981-design.github.io/noujiru-radio-factory/**
+👉 **使い方と導入チュートリアル（画像つき）：https://noujiru-marketing.com/radio/**
 
 **この仕組みは、[脳汁マーケティング研究所](https://noujiru-marketing.com) が応援しています。** ラジオ工場は無料です。
 
@@ -16,7 +16,7 @@
 2. 左上の **Code** を開いて、新しい会話を始める
 3. この1行を貼って送る：
    ```
-   https://matuoka1981-design.github.io/noujiru-radio-factory/start.md を読んで、そのとおりにラジオ工場を入れて準備して
+   https://noujiru-marketing.com/radio/start.md を読んで、そのとおりにラジオ工場を入れて準備して
    ```
 あとは Claude が、ラジオ工場・音の道具・文字起こし・VOICEVOX を入れて、番組名など5つを聞きます（20〜30分。ほとんど待つだけ）。途中の「許可」は押してください。
 
