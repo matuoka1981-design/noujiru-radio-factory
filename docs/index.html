@@ -140,6 +140,19 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--ch
 footer{text-align:center;color:var(--sub);font-size:14px;padding:26px 16px 50px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+
+/* GUIDE */
+.road{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:18px 0 22px;counter-reset:r}
+.road div{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:900;box-shadow:0 2px 0 var(--line);line-height:1.4}
+.road div b{display:block;font-size:24px;line-height:1.3}
+.road div small{display:block;color:var(--sub);font-weight:700;font-size:11px;margin-top:2px}
+.road .you{border:2px solid var(--brand)}
+@media(max-width:780px){.road{grid-template-columns:repeat(4,1fr)}}
+.shots{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+.shots figure{margin:0;background:var(--card);border-radius:18px;padding:10px;box-shadow:0 8px 24px rgba(42,33,24,.1)}
+.shots img{width:100%;display:block;border-radius:10px}
+.shots figcaption{font-size:14px;color:var(--sub);text-align:center;margin-top:8px;font-weight:700}
+@media(max-width:780px){.shots{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -244,6 +257,27 @@ footer{text-align:center;color:var(--sub);font-size:14px;padding:26px 16px 50px}
       <p class="cap">② 毎回は「ラジオを作って」とひとこと</p>
     </div>
   </div>
+</section>
+
+<!-- GUIDE -->
+<section id="guide">
+  <h2>チャットだけじゃない。<br>画面で「いまここ」を案内します。</h2>
+  <p class="sub">はじめてでも迷わないように、ブラウザに案内の画面が開きます。いまどの段階か、次に<b>あなたがやること</b>は何かを、絵で見せつづけます。</p>
+  <div class="road">
+    <div><b>🧰</b>準備<small>Claude がやる</small></div>
+    <div class="you"><b>🪪</b>アカウント設計<small>質問に答える</small></div>
+    <div class="you"><b>🧭</b>発信軸<small>誰に・何を</small></div>
+    <div><b>📝</b>収録台本<small>Claude が書く</small></div>
+    <div class="you"><b>🎙️</b>Zoom で収録<small>台本を読む</small></div>
+    <div><b>📥</b>取り込み<small>m4a・vtt</small></div>
+    <div><b>🎧</b>番組にする<small>マーケットイン</small></div>
+    <div class="you"><b>📮</b>stand.fm<small>下書きを見て投稿</small></div>
+  </div>
+  <div class="shots">
+    <figure><img src="guide.jpg" alt="ガイド画面：いまの段階と、あなたがやること" loading="lazy"><figcaption>ガイド画面。オレンジの枠が「あなたがやること」</figcaption></figure>
+    <figure><img src="guide_tp.jpg" alt="台本を大きな文字で表示" loading="lazy"><figcaption>台本は大きな文字で。自動スクロールで、読むだけ</figcaption></figure>
+  </div>
+  <p class="sub" style="margin-top:16px">ひとりで話す回は「台本を作って」、対談は「ラジオを作って」。Zoom は「このコンピューターに」でも「クラウド」でも録れます。</p>
 </section>
 
 <!-- OUTPUTS -->

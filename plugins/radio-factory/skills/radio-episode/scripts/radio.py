@@ -11,6 +11,7 @@
     radio.py init                       はじめの1回：置き場所と見本を作る
     radio.py tools                      足りない道具（ffmpeg・文字起こし・VOICEVOX）を自動で入れる
     radio.py doctor                     道具がそろっているか確かめる
+    radio.py guide open|now|todo|done …  ガイド画面（~/ラジオ工場/ガイド.html）を開く・いまの段階を見せる（guide.py）
     radio.py local list                 この Mac に保存された Zoom の録画（~/Documents/Zoom）を新しい順に
     radio.py local get <番号> --to "〇〇さん回"   その録画の音声を回のフォルダへ
     radio.py add <音声か動画のファイル> --to "〇〇さん回"   どんな録音でも回のフォルダへ
@@ -194,6 +195,8 @@ def _audio_into(src, name):
     dst = os.path.join(d, "src", "recording.m4a")
     if src.lower().endswith(".m4a"): shutil.copy(src, dst)
     else: subprocess.check_call(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "96k", dst])
+    for v in glob.glob(os.path.join(os.path.dirname(os.path.abspath(src)), "*.vtt")):  # Zoom の文字起こし（あれば）
+        shutil.copy(v, os.path.join(d, "src", os.path.basename(v))); _say(f"✓ 文字起こし（vtt）も取り込みました：{os.path.basename(v)}")
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", dst]))
     _say(f"✓ {os.path.basename(d)}/src/recording.m4a（{int(dur // 60)}分{int(dur % 60)}秒）")
     return d
@@ -262,6 +265,7 @@ def main():
     if cmd == "init": return init()
     if cmd == "doctor": return doctor()
     if cmd == "tools": return tools()
+    if cmd == "guide": return run("guide.py", *rest)
     if cmd == "local": return local(rest)
     if cmd == "add": return 0 if _audio_into(os.path.expanduser(rest[0]), rest[rest.index("--to") + 1]) else 1
     if cmd == "zoom": return run("zoom_fetch.py", *rest)
