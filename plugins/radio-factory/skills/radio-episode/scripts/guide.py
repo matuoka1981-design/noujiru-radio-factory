@@ -247,12 +247,19 @@ if(!busy&&!document.hidden){{try{{sessionStorage.setItem('gy',scrollY)}}catch(e)
     return OUT
 
 
+def _open(path):
+    """ブラウザで開く（Mac は open、Windows は既定のアプリ）"""
+    if sys.platform == "darwin": subprocess.call(["open", path])
+    elif os.name == "nt": os.startfile(path)
+    else: import webbrowser; webbrowser.open("file://" + path)
+
+
 def main():
     a = sys.argv[1:]
     cmd = a[0] if a else "open"
     st = load()
     if cmd == "open":
-        save(st); render(); subprocess.call(["open", OUT]); print(f"✓ ガイド画面を開きました：{OUT}"); return 0
+        save(st); render(); _open(OUT); print(f"✓ ガイド画面を開きました：{OUT}"); return 0
     if cmd == "now":
         if a[1] not in IDS: sys.exit(f"段階は {IDS} のどれか")
         st["now"] = a[1]; st["doing"] = a[2] if len(a) > 2 else ""; st["todo"] = None

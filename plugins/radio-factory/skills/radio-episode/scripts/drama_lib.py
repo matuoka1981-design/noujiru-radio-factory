@@ -25,8 +25,14 @@ NARR_SPK, POINT_SPK = show.get("voice.narrator_voicevox", 13), show.get("voice.p
 def ff(*a):
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *a], check=True)
 
+def _ffprobe():
+    """本物の ffprobe が無いとき（Windows・brew なしの Mac）は、となりの ffprobe_lite.py を使う"""
+    import shutil
+    p = shutil.which("ffprobe")
+    return [p] if p else [sys.executable, os.path.join(HERE, "ffprobe_lite.py")]
+
 def dur(p):
-    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+    return float(subprocess.run([*_ffprobe(), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
                                 capture_output=True, text=True).stdout)
 
 rows = {}
@@ -88,8 +94,8 @@ def speech(spec=None, ranges=None, gap=0.18):
     sil = silence(gap)
     with open(lst, "w") as f:
         for i, p in enumerate(parts):
-            if i: f.write(f"file '{sil}'\n")
-            f.write(f"file '{p}'\n")
+            if i: f.write(f"file '{sil.replace(os.sep, '/')}'\n")
+            f.write(f"file '{p.replace(os.sep, '/')}'\n")
     joined = newp("join"); ff("-f", "concat", "-safe", "0", "-i", lst, *FMT, joined)
     out = newp("speech"); ff("-i", joined, "-af", SPEECH_AF, *FMT, out)
     return out
@@ -149,7 +155,7 @@ def finish(T):
     with open(lst, "w") as f:
         for x in T:
             if x.startswith("__"): marks[x] = t; continue
-            f.write(f"file '{x}'\n"); d = dur(x); log.append((round(t, 1), os.path.basename(x))); t += d
+            f.write(f"file '{x.replace(os.sep, '/')}'\n"); d = dur(x); log.append((round(t, 1), os.path.basename(x))); t += d
     voice = os.path.join(TMP, "voice.wav"); ff("-f", "concat", "-safe", "0", "-i", lst, *FMT, voice)
     bs = marks["__BGM_START__"]
     vol = f"volume='if(lt(t,{bs:.2f}),0,0.075)':eval=frame"
@@ -244,7 +250,7 @@ def finish_scenes(T, xfade=1.6, tail_fade=3.0):
                 k, *v = x[6:-2].split("|")
                 sfx.append((t, k, float(v[0]) if v else 0.8, float(v[1]) if len(v) > 1 else None)); continue
             if x.startswith("__"): continue
-            f.write(f"file '{x}'\n"); d = dur(x); log.append((round(t, 1), os.path.basename(x))); t += d
+            f.write(f"file '{x.replace(os.sep, '/')}'\n"); d = dur(x); log.append((round(t, 1), os.path.basename(x))); t += d
     voice = os.path.join(TMP, "voice.wav"); ff("-f", "concat", "-safe", "0", "-i", lst, *FMT, voice)
     ins = ["-i", voice]; fl = []; labels = ["[0:a]"]; n = 1
     for i, (s, k, vol) in enumerate(bgm_ev):

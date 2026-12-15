@@ -11,9 +11,19 @@
 「ラジオ工場の準備を始めます。20〜30分ほどかかります（ほとんど待つだけです）。途中で『許可』のボタンが出たら押してください。」
 
 ## 1. 動く環境か確かめる
-- Mac で、Apple シリコン（`uname -m` が `arm64`）であること。違えば「いまは Apple シリコン（M1 以降）の Mac だけです」と伝えて終わる。
-- `python3 --version` が 3.9 以上で動くこと。
+- **Mac** で Apple シリコン（`uname -m` が `arm64`）、または **Windows**（10・11 の64ビット）であること。どちらでもなければ（Intel の Mac など）「いまは M1 以降の Mac か Windows だけです」と伝えて終わる。
+- **Mac**：`python3 --version` が 3.9 以上で動くこと。
   「コマンドライン・デベロッパ・ツール」のダイアログが出たら、使う人に「インストール」を押してもらい、終わってから続ける。
+- **Windows**：
+  - Python 3.9 以上を探す：`py -3 --version` → だめなら `python --version`。Microsoft Store が開く・何も出ないときは「無い」とみなす。
+  - 無ければ、使う人に1行で聞く：「Python（無料のプログラム）を、Windows の公式の入れ方（winget）で入れます。利用条件に同意して進めてよいですか？」。「はい」なら：
+    ```
+    winget install -e --id Python.Python.3.12 --scope user --accept-package-agreements --accept-source-agreements --override "/quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1"
+    ```
+    入れたあとは、いまの画面ではまだ `py` が見えないことがあるので、`"$LOCALAPPDATA/Programs/Python/Python312/python.exe"` を直接使う。
+    winget が無いときは、使う人に python.org から入れてもらう（「Add python.exe to PATH」にチェック → Install Now）。ガイドの代わりに、この2つだけを短く伝える。
+  - これ以降、手順書やスキルに `python3` と書いてあるところは、見つけた Python（`py -3` など）で呼ぶ。
+  - 文字起こしは Mac より遅い（45分の録音で20〜45分ほど）、と先に伝えておく。
 
 ## 2. ラジオ工場（Claude Code のプラグイン）を入れる
 1. `claude` コマンドがあれば：
@@ -49,5 +59,5 @@
 
 ## 守ること
 - パスワードや鍵を、チャットに出さない・使う人に貼らせない。`sudo` は使わない。
-- 入れるものは、ラジオ工場（GitHub）・PyPI の公式パッケージ（imageio-ffmpeg・mlx-whisper）・VOICEVOX の公式配布だけ。
+- 入れるものは、ラジオ工場（GitHub）・PyPI の公式パッケージ（imageio-ffmpeg・mlx-whisper・faster-whisper）・VOICEVOX の公式配布・（Windows で無いときだけ）Python の公式版だけ。管理者の権限が要るものは入れない。
 - VOICEVOX や各サービスの利用規約への同意は、使う人が自分で行う（Claude が代わりに同意しない）。

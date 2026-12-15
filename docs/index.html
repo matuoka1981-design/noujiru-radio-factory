@@ -321,7 +321,7 @@ https://…
   <table class="cost">
     <tr><th>ラジオ工場</th><td><span class="free">無料</span></td></tr>
     <tr><th>Claude</th><td>有料プラン（Pro 以上）が必要</td></tr>
-    <tr><th>パソコン</th><td>Mac（Apple シリコン：M1 以降）。Windows はまだ</td></tr>
+    <tr><th>パソコン</th><td>Mac（Apple シリコン：M1 以降）か Windows 10・11<br><small>Windows はいま試している段階です（文字起こしに Mac の2〜4倍かかります）</small></td></tr>
     <tr><th>Zoom</th><td><span class="free">無料プランでOK</span>。「このコンピューターにレコーディング」で録るだけ</td></tr>
     <tr><th>配信先（stand.fm）</th><td><span class="free">無料</span>のアカウント</td></tr>
     <tr><th>ナレーションの声</th><td><span class="free">無料</span>（VOICEVOX。Claude が入れます）</td></tr>
@@ -344,10 +344,10 @@ https://…
   <h2>よくある質問</h2>
   <details><summary>パソコンが苦手でも使えますか？</summary><p>はい。はじめに1行貼るだけで、あとは Claude に日本語で話しかけるだけです。わからないときは、Claude に「〇〇がわからない」と聞いてください。</p></details>
   <details><summary>「Code」ってなに？</summary><p>Claude のアプリの中にある、パソコンの作業を手伝ってくれるモードです。アプリの左上で選べます。むずかしいことは Claude がやるので、あなたは話しかけるだけです。</p></details>
-  <details><summary>Zoom の録画はどうすればいい？</summary><p>対談のとき「レコーディング」→「このコンピューターにレコーディング」を押すだけ。Mac の「書類」→「Zoom」に保存された録画を、ラジオ工場が見つけます。手元の録音ファイル（m4a・mp3・mp4 など）を Claude の画面にドラッグしても作れます。</p></details>
+  <details><summary>Zoom の録画はどうすればいい？</summary><p>対談のとき「レコーディング」→「このコンピューターにレコーディング」を押すだけ。Mac の「書類」→「Zoom」（Windows は「ドキュメント」→「Zoom」）に保存された録画を、ラジオ工場が見つけます。手元の録音ファイル（m4a・mp3・mp4 など）を Claude の画面にドラッグしても作れます。</p></details>
   <details><summary>ゲストの了承は、どう取ればいい？</summary><p>対談の最後に「今日の話、ラジオにしてもいいですか？」と聞いて、返事を録音に残すのがいちばん確かです。最後に確かめるのはあなたです。</p></details>
   <details><summary>作った番組は、自分の商売に使っていい？</summary><p>はい。作った音声・台本・説明文は、あなた（と出演した人）のものです。冒頭の「この番組は、脳汁マーケティング研究所が、応援しています！」と説明文の応援表記は残してください。くわしくは<a href="https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md">利用規約</a>へ。</p></details>
-  <details><summary>Windows で使えますか？</summary><p>まだ使えません。いまは Apple シリコン（M1 以降）の Mac だけです。</p></details>
+  <details><summary>Windows で使えますか？</summary><p>はい（いま試している段階です）。Windows 10・11 の64ビットで、同じ1行を貼るだけで準備できます。Python が入っていなければ、Claude が「入れてよいですか？」と聞いてから入れます。文字起こしは Mac より時間がかかります（45分の録音で20〜45分ほど）。うまくいかないときは、そのときの画面を研究所に送ってください。Intel の Mac はまだ使えません。</p></details>
   <details class="manual"><summary>（くわしい人向け）ターミナルで自分で入れる方法</summary>
     <p><code>claude plugin marketplace add matuoka1981-design/noujiru-radio-factory</code><br><code>claude plugin install radio-factory@noujiru-radio-factory</code><br>そのあと <code>claude</code> で「ラジオ工場の準備をして」。クラウド録画を使いたい人は「クラウド録画を使いたい」と言えば、Zoom の鍵の作り方を案内します。</p>
   </details>

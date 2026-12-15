@@ -1,11 +1,11 @@
 ---
 name: radio-episode
-description: Zoom の対談録画（この Mac に保存したもの・録音ファイル・クラウド録画）から、ラジオ1本（対談の切り抜き形式）と stand.fm の下書きまでを作る（ラジオ工場）。「ラジオを作って」「録画からラジオ作って」「Zoom の録画で1本」「ラジオ工場」「/radio」と言われたときに使う。公開（投稿）は本人がする。
+description: Zoom の対談録画（このパソコンに保存したもの・録音ファイル・クラウド録画）から、ラジオ1本（対談の切り抜き形式）と stand.fm の下書きまでを作る（ラジオ工場）。「ラジオを作って」「録画からラジオ作って」「Zoom の録画で1本」「ラジオ工場」「/radio」と言われたときに使う。公開（投稿）は本人がする。
 ---
 
 # ラジオ工場：録画からラジオ1本
 
-道具：`<このスキルのフォルダ>/scripts/radio.py`（以下 `radio.py`。`python3 "<…>/radio.py" …` で呼ぶ）。
+道具：`<このスキルのフォルダ>/scripts/radio.py`（以下 `radio.py`。`python3 "<…>/radio.py" …` で呼ぶ。Windows では `python3` の代わりに `py -3`、無ければ `python`）。
 置き場所：`~/ラジオ工場`（`RADIO_HOME`）。番組の設定は `~/ラジオ工場/番組.json`。
 `番組.json` が無い、または `radio.py doctor` に ✗ があれば、先に skill `radio-setup`。
 使う人は**ほぼ初心者**。コマンド・ファイル名・フォルダの話はしない。進み具合は「いま文字起こし中です（あと10分ほど）」のように短く伝える。
@@ -34,11 +34,11 @@ description: Zoom の対談録画（この Mac に保存したもの・録音フ
 ## 手順
 1. **録画を取る**（どれか1つ。上から順に試す）　`radio.py guide now import "録画を探しています"`
    - 使う人がファイルを渡した（チャットにドラッグした・場所を言った）→ `radio.py add "<ファイル>" --to "〇〇さん回"`
-   - この Mac の Zoom 録画：`radio.py local list` → 本人が言った回（なければ「取得済み」でない一番新しい回）→ `radio.py local get <番号> --to "〇〇さん回"`
+   - このパソコンの Zoom 録画：`radio.py local list` → 本人が言った回（なければ「取得済み」でない一番新しい回）→ `radio.py local get <番号> --to "〇〇さん回"`
    - Zoom の鍵が `.env` にある人だけ：`radio.py zoom list` → `radio.py zoom get <番号> --to "〇〇さん回"`
    フォルダ名はゲストの呼び方＋「回」（録画名や文字起こしからわかる。わからなければ「ゲスト回_日付」にして、あとで直す）。
    どの録画か迷うときだけ、日付と名前を2〜3個見せて選んでもらう。
-2. **文字起こし**：`radio.py guide done import` → `radio.py guide now make "文字起こし中"` → `radio.py transcribe "〇〇さん回"`（45分の録音で10分ほど。バックグラウンドで）→ `cues_view.txt`（番号|時刻|文）。Zoom の vtt（文字起こし）が src にあれば、話し手の名前を読むのに使う。
+2. **文字起こし**：`radio.py guide done import` → `radio.py guide now make "文字起こし中"` → `radio.py transcribe "〇〇さん回"`（45分の録音で、Mac は10分ほど・Windows は20〜45分ほど。バックグラウンドで）→ `cues_view.txt`（番号|時刻|文）。Zoom の vtt（文字起こし）が src にあれば、話し手の名前を読むのに使う。
 3. **了承チェック**：`radio.py consent "〇〇さん回"` → `了承チェック.md` の候補の前後を読み、判定（はっきり／あいまい／なし）と理由を書く。
    オフレコ（「ここだけの話」「カットして」）の場面も、使わない所に入れる。
    了承が無いときは、ゲストに送る確認文（LINE にそのまま貼れる短い文）を作って本人に渡し、ここで止める。

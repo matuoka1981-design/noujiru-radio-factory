@@ -27,7 +27,7 @@ def from_vtt(p):
 
 
 def from_segments(p):
-    return [(int(s["start"]), s["text"].strip()) for s in json.load(open(p))]
+    return [(int(s["start"]), s["text"].strip()) for s in json.load(open(p, encoding="utf-8"))]
 
 
 def mmss(s):
@@ -44,7 +44,7 @@ def main():
     elif os.path.exists(seg):
         rows, srcname = from_segments(seg), "w/segments.json"
     else:
-        sys.exit("✗ 文字起こしがありません。先に：python3 編集スクリプト/transcribe_w.py \"" + d + "\"")
+        sys.exit("✗ 文字起こしがありません。先に：radio.py transcribe \"" + os.path.basename(d) + "\"")
     out = [f"# 了承チェック（{os.path.basename(d)}）", "",
            f"- 元：`{srcname}`。拾っただけ。**判断は前後を読んで決める**（了承＝ラジオで流すことを伝え、相手が「いいですよ」等と言っている）。",
            "- 判定：`［ ］はっきり了承　［ ］あいまい（公開前に本人に確認）　［ ］了承なし（ゲストの声は使わない）`", ""]
