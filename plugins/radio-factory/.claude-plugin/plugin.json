@@ -1,8 +1,18 @@
 {
   "name": "radio-factory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ラジオ工場：Zoom の対談録画から、ラジオ1本と stand.fm の下書きまで。脳汁マーケティング研究所が応援しています。",
-  "author": { "name": "脳汁マーケティング研究所", "url": "https://noujiru-marketing.com" },
-  "homepage": "https://noujiru-marketing.com",
-  "keywords": ["radio", "podcast", "stand.fm", "zoom", "ラジオ"]
+  "author": {
+    "name": "脳汁マーケティング研究所",
+    "url": "https://noujiru-marketing.com"
+  },
+  "homepage": "https://matuoka1981-design.github.io/noujiru-radio-factory/",
+  "keywords": [
+    "radio",
+    "podcast",
+    "stand.fm",
+    "zoom",
+    "ラジオ"
+  ],
+  "license": "SEE LICENSE IN LICENSE.md"
 }

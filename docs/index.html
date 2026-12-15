@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラジオ工場｜話すだけで、あなたの番組ができる</title>
+<meta name="description" content="Zoom で対談するだけ。AI が台本・音声・配信の説明文まで作るラジオ工場の使い方と導入チュートリアル。脳汁マーケティング研究所が応援しています。">
+<meta property="og:title" content="ラジオ工場｜話すだけで、あなたの番組ができる">
+<meta property="og:description" content="Zoom の対談から、ラジオ1本と stand.fm の下書きまで。初めての人向けの導入チュートリアル付き。">
+<meta property="og:image" content="ogp.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ee;--card:#fff;--ink:#2a2118;--sub:#76675a;--line:#f0e2cc;--brand:#ff8a1f;--brand-d:#d96500;--ok:#20a86b;--soft:#fff1dc;--code:#2a2118}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;font-weight:500;line-height:1.8}
+a{color:var(--brand-d)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,248,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.logo{font-weight:900;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.logo i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;font-size:16px}
+header.top nav{margin-left:auto;display:flex;gap:14px;font-size:14px;font-weight:700}
+header.top nav a{color:var(--ink);text-decoration:none}
+@media(max-width:560px){header.top nav a.hide-sm{display:none}}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:40px 0 24px}
+.hero h1{font-size:44px;line-height:1.3;margin:0 0 14px;font-weight:900}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,#ffd29e 62%)}
+.hero p.lead{font-size:18px;color:var(--sub);margin:0 0 22px}
+.video{justify-self:center;width:100%;max-width:320px;aspect-ratio:9/16;border-radius:24px;overflow:hidden;box-shadow:0 12px 30px rgba(42,33,24,.18);background:#000}
+.video video{width:100%;height:100%;display:block;object-fit:cover}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.free{font-size:14px;color:var(--sub);margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:24px}.hero h1{font-size:32px}.video{max-width:280px}}
+
+section{padding:40px 0}
+h2{font-size:30px;margin:0 0 6px;font-weight:900}
+h2 + p.sub{color:var(--sub);margin:0 0 22px}
+@media(max-width:560px){h2{font-size:24px}}
+
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feat{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 0 var(--line)}
+.feat b{display:block;font-size:18px;margin:6px 0 4px}
+.feat span.em{font-size:28px}
+.feat p{margin:0;color:var(--sub);font-size:15px}
+@media(max-width:760px){.feats{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.feats{grid-template-columns:1fr}}
+
+.need{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 2px 0 var(--line)}
+.need ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.need li{display:flex;gap:10px;align-items:flex-start}
+.need li::before{content:"✓";flex:0 0 26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;margin-top:2px}
+.need small{display:block;color:var(--sub);font-size:13px}
+@media(max-width:600px){.need ul{grid-template-columns:1fr}}
+
+.progress{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.progress a{flex:1;min-width:64px;text-align:center;text-decoration:none;color:var(--sub);font-size:12px;font-weight:700;background:#fff;border-radius:10px;padding:6px 4px;border:2px solid var(--line)}
+.progress a b{display:block;font-size:16px;color:var(--ink)}
+.progress a.done{border-color:var(--ok);color:var(--ok)}
+.progress a.done b{color:var(--ok)}
+
+.step{background:var(--card);border-radius:22px;padding:24px;margin:0 0 16px;box-shadow:0 2px 0 var(--line);position:relative}
+.step header{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.step .no{flex:0 0 46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+.step.is-done .no{background:var(--ok)}
+.step h3{margin:0;font-size:21px;line-height:1.4}
+.step .time{font-size:13px;color:var(--sub);font-weight:700}
+.step ol,.step ul{padding-left:22px;margin:8px 0}
+.step li{margin:4px 0}
+.say{background:var(--soft);border-radius:14px;padding:12px 16px;margin:10px 0;font-weight:700}
+.say::before{content:"💬 Claude に話しかける";display:block;font-size:12px;color:var(--brand-d)}
+.code{display:flex;align-items:center;gap:8px;background:var(--code);color:#fff;border-radius:12px;padding:10px 10px 10px 14px;margin:8px 0;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.code code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap}
+.code button{flex:0 0 auto;border:0;border-radius:8px;background:var(--brand);color:#fff;font:inherit;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:13px;padding:6px 12px;cursor:pointer}
+.tip{border-left:4px solid var(--brand);background:#fffdf9;padding:8px 14px;margin:10px 0;border-radius:0 10px 10px 0;font-size:15px}
+details{margin:10px 0;background:#fffdf9;border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+details summary{cursor:pointer;font-weight:700}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-weight:700;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--ok)}
+
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:f}
+.flow div{background:var(--card);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 2px 0 var(--line);font-size:15px}
+.flow div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--soft);color:var(--brand-d);font-weight:900}
+.flow b{display:block;font-size:16px}
+.flow .you{outline:3px solid var(--brand)}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+
+.faq details{background:var(--card)}
+footer{text-align:center;color:var(--sub);font-size:14px;padding:30px 16px 50px;border-top:1px solid var(--line);margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><i>📻</i>ラジオ工場</a>
+  <nav><a href="#what" class="hide-sm">できること</a><a href="#tutorial">はじめ方</a><a href="#everytime">毎回の使い方</a><a href="#faq" class="hide-sm">質問</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <div>
+    <h1>Zoom で<em>話すだけ</em>。<br>あなたの番組が、<br>できあがる。</h1>
+    <p class="lead">対談の録画を選んで、ひとつの質問に答えるだけ。台本・音声・配信の説明文まで、AI がまとめて作ります。最後の「投稿」ボタンだけ、あなたが押します。</p>
+    <div class="btns"><a class="btn" href="#tutorial">はじめ方を見る →</a><a class="btn ghost" href="#everytime">毎回の使い方</a></div>
+    <p class="free">ラジオ工場は無料です。この仕組みは、<a href="https://noujiru-marketing.com">脳汁マーケティング研究所</a>が応援しています。</p>
+  </div>
+  <div class="video"><video src="intro.mp4" poster="intro_poster.jpg" controls playsinline preload="metadata"></video></div>
+</div>
+
+<section id="what">
+  <h2>できること</h2>
+  <p class="sub">編集ソフトも、マイクの知識もいりません。</p>
+  <div class="feats">
+    <div class="feat"><span class="em">🎥</span><b>Zoom の録画を取ってくる</b><p>クラウド録画から、新しい対談を自動で見つけます。</p></div>
+    <div class="feat"><span class="em">🤝</span><b>相手の了承を確かめる</b><p>「ラジオにしていいですか」の返事が録音に入っているかを AI が探します。</p></div>
+    <div class="feat"><span class="em">📝</span><b>台本を書く</b><p>聴く人の「今日の場面」から入り、謎を置いて、一枚の絵で答える。脳汁王子流の型で書きます。</p></div>
+    <div class="feat"><span class="em">🎧</span><b>番組の音声を作る</b><p>冒頭の言葉・ジングル・章ごとの問いかけ・ポイントの効果音まで入った、プロっぽい1本に。</p></div>
+    <div class="feat"><span class="em">🔁</span><b>自分で聞き直す</b><p>できた音声をもう一度文字にして、読み間違いや抜けを直します。</p></div>
+    <div class="feat"><span class="em">📮</span><b>stand.fm の下書きまで</b><p>タイトル・説明文・もくじを作って、下書きに入れます。投稿はあなたが。</p></div>
+  </div>
+</section>
+
+<section id="need">
+  <h2>用意するもの</h2>
+  <p class="sub">はじめに一度そろえれば、あとは毎回「話すだけ」です。</p>
+  <div class="need"><ul>
+    <li><span>Mac（Apple シリコン：M1〜）<small>Windows はまだ使えません</small></span></li>
+    <li><span>Claude の有料プラン（Pro 以上）<small>Claude Code を使うため</small></span></li>
+    <li><span>Zoom の有料プラン<small>クラウド録画を使うため</small></span></li>
+    <li><span>stand.fm のアカウント（無料）<small>番組を配信する場所</small></span></li>
+    <li><span>VOICEVOX（無料）<small>ナレーションの声。ステップ3で入れます</small></span></li>
+    <li><span>はじめの準備の時間：30分ほど<small>Zoom の鍵づくりが5〜10分</small></span></li>
+  </ul></div>
+</section>
+
+<section id="tutorial">
+  <h2>はじめ方（導入チュートリアル）</h2>
+  <p class="sub">上から順に、ひとつずつ。終わったらチェックを入れてください（この画面に覚えておきます）。</p>
+  <div class="progress" id="progress"></div>
+
+  <article class="step" id="s1">
+    <header><div class="no">1</div><div><h3>Claude Code を入れる</h3><span class="time">5分</span></div></header>
+    <p>ラジオ工場は、Claude Code の上で動きます。</p>
+    <ol>
+      <li><b>ターミナル</b>を開きます。キーボードの <b>⌘ command ＋ スペース</b> を押して「ターミナル」と入力し、Enter。</li>
+      <li>次の1行をコピーして、ターミナルに貼りつけて Enter。</li>
+    </ol>
+    <div class="code"><code>curl -fsSL https://claude.ai/install.sh | bash</code><button>コピー</button></div>
+    <ol start="3">
+      <li>終わったら <code>claude</code> と入力して Enter。ブラウザが開くので、Claude のアカウントでログインします。</li>
+    </ol>
+    <details><summary>もう Claude Code を使っている人は</summary>このステップは飛ばして、ステップ2へ。</details>
+    <label class="check"><input type="checkbox" data-step="1">できた</label>
+  </article>
+
+  <article class="step" id="s2">
+    <header><div class="no">2</div><div><h3>ラジオ工場を入れる</h3><span class="time">1分</span></div></header>
+    <p>ターミナルに、次の2行を1行ずつ貼りつけて Enter。</p>
+    <div class="code"><code>claude plugin marketplace add matuoka1981-design/noujiru-radio-factory</code><button>コピー</button></div>
+    <div class="code"><code>claude plugin install radio-factory@noujiru-radio-factory</code><button>コピー</button></div>
+    <div class="tip">「Successfully installed」と出れば成功です。新しい版が出たら <code>claude plugin marketplace update noujiru-radio-factory</code> で更新できます。</div>
+    <label class="check"><input type="checkbox" data-step="2">できた</label>
+  </article>
+
+  <article class="step" id="s3">
+    <header><div class="no">3</div><div><h3>VOICEVOX（ナレーションの声）を入れる</h3><span class="time">5分</span></div></header>
+    <ol>
+      <li><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX のサイト</a>から Mac 版をダウンロードして入れます。</li>
+      <li>VOICEVOX を<b>起動したまま</b>にしておきます（ラジオを作るときは、いつも起動しておきます）。</li>
+    </ol>
+    <div class="tip">VOICEVOX の声を使った番組には「VOICEVOX:声の名前」の表記が必要です。ラジオ工場が説明文の下書きに自動で入れます。</div>
+    <label class="check"><input type="checkbox" data-step="3">できた</label>
+  </article>
+
+  <article class="step" id="s4">
+    <header><div class="no">4</div><div><h3>番組の準備を、Claude に頼む</h3><span class="time">10分</span></div></header>
+    <p>ターミナルで <code>claude</code> と入力して Enter。Claude が開いたら、こう話しかけます。</p>
+    <div class="say">ラジオ工場の準備をして</div>
+    <p>Claude が、ひとつずつ聞いてきます。答えるだけで設定ができます。</p>
+    <ul>
+      <li>番組名（例：ひだまりラジオ）</li>
+      <li>あなたの呼び方（ナレーションが「聞き手は〇〇」と紹介します）</li>
+      <li>最後に案内するURL（無料プレゼント・公式LINE など）</li>
+      <li>ナレーションの声（迷ったら「四国めたん」）</li>
+      <li>番組の音楽（なければ空のままでOK）</li>
+    </ul>
+    <p>足りない道具（音を組み立てる ffmpeg、文字起こし）があれば、Claude が入れ方を見せて、<b>あなたの「OK」を聞いてから</b>入れます。</p>
+    <label class="check"><input type="checkbox" data-step="4">できた</label>
+  </article>
+
+  <article class="step" id="s5">
+    <header><div class="no">5</div><div><h3>Zoom の鍵を作る（1回だけ）</h3><span class="time">5〜10分</span></div></header>
+    <p>Zoom の録画を自動で取ってくるための「鍵」を作ります。<b>鍵はチャットに貼らないでください。</b>ファイルに貼るだけです。</p>
+    <ol>
+      <li><a href="https://marketplace.zoom.us/" target="_blank" rel="noopener">Zoom App Marketplace</a> にいつもの Zoom でログイン。</li>
+      <li>右上の <b>Develop</b> → <b>Build App</b> → <b>Server-to-Server OAuth App</b> → <b>Create</b>。名前は「ラジオ工場」など何でもOK。</li>
+      <li><b>App Credentials</b> に出る3つ（Account ID・Client ID・Client Secret）を、<code>~/ラジオ工場/.env</code> の <code>=</code> のうしろに貼って保存。
+        <div class="tip">ファイルの開き方がわからなければ、Claude に「.env を開いて」と言えば開きます（中身は Claude には見せません）。</div></li>
+      <li><b>Scopes</b> → <b>+ Add Scopes</b> で、次の3つを検索してチェック。
+        <ul>
+          <li><code>cloud_recording:read:list_user_recordings:admin</code></li>
+          <li><code>cloud_recording:read:list_recording_files:admin</code></li>
+          <li><code>user:read:user:admin</code></li>
+        </ul></li>
+      <li><b>Activation</b> → <b>Activate your app</b>。</li>
+      <li>Zoom の「設定」→「記録」→ クラウド記録で、<b>音声のみのファイル</b>と<b>音声トランスクリプト</b>をオン。</li>
+    </ol>
+    <p>終わったら、Claude にひとこと。</p>
+    <div class="say">鍵入れた</div>
+    <details><summary>うまくいかないとき</summary>
+      <ul>
+        <li>「Server-to-Server OAuth」が作れない → Zoom アカウントの管理者でないと作れないことがあります。会社の Zoom なら管理者に相談してください。</li>
+        <li>録画の一覧でエラー（4711 など）→ ④の Scopes が足りません。3つともチェックされているか見てください。画面が古い形式なら <code>recording:read:admin</code> と <code>user:read:admin</code> の2つで同じです。</li>
+        <li>音声ファイル（m4a）が無い → ⑥の設定は「次の録画から」効きます。</li>
+      </ul>
+    </details>
+    <label class="check"><input type="checkbox" data-step="5">できた</label>
+  </article>
+
+  <article class="step" id="s6">
+    <header><div class="no">6</div><div><h3>1本目を作ってみる</h3><span class="time">30分ほど（待つだけ）</span></div></header>
+    <p>Zoom で対談を録ったら（ゲストに「ラジオにしてもいいですか？」と聞いておく）、Claude にこう言います。</p>
+    <div class="say">/radio</div>
+    <p>「どこが面白かったですか？」と聞かれたら、ひとことで答えます（「おまかせ」でもOK）。あとは待つだけ。できあがったら、stand.fm の下書きを見て「投稿」を押してください。</p>
+    <label class="check"><input type="checkbox" data-step="6">できた 🎉</label>
+  </article>
+</section>
+
+<section id="everytime">
+  <h2>毎回の使い方</h2>
+  <p class="sub">準備が終われば、あなたがするのは色のついた3つだけ。</p>
+  <div class="flow">
+    <div class="you"><b>Zoom で対談</b>「ラジオにしていい？」と聞いておく</div>
+    <div class="you"><b>/radio</b>Claude にひとこと</div>
+    <div class="you"><b>一問に答える</b>「どこが面白かった？」</div>
+    <div><b>おまかせ</b>台本・音声・聞き直し・説明文</div>
+    <div class="you"><b>投稿を押す</b>stand.fm の下書きを見て</div>
+  </div>
+  <p class="tip" style="margin-top:16px">ゲストの声を使うのは、配信の了承が取れた回だけ。録音の中に了承が見つからないときは、ゲストに送る確認文を作って止まります。</p>
+</section>
+
+<section id="faq" class="faq">
+  <h2>よくある質問</h2>
+  <details><summary>お金はかかりますか？</summary>ラジオ工場は無料です。Claude の有料プラン（Pro 以上）と、クラウド録画のできる Zoom の有料プランが必要です。VOICEVOX と stand.fm は無料で使えます。</details>
+  <details><summary>パソコンが苦手でも使えますか？</summary>はい。はじめの準備（このページのステップ1〜5）だけ、コピーと貼りつけがあります。あとは Claude に日本語で話しかけるだけです。わからないところは Claude に「〇〇がわからない」と聞いてください。</details>
+  <details><summary>Windows で使えますか？</summary>まだ使えません。いまは Apple シリコン（M1 以降）の Mac だけです。</details>
+  <details><summary>作った番組は、自分の商売に使っていい？</summary>はい。作った音声・台本・説明文は、あなた（と出演した人）のものです。冒頭の「この番組は、脳汁マーケティング研究所が、応援しています！」と説明文の応援表記は残してください。くわしくは<a href="https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md">利用規約</a>へ。</details>
+  <details><summary>ゲストの了承は、どう取ればいい？</summary>対談の最後に「今日の話、ラジオにしてもいいですか？」と聞いて、録音に返事を残すのがいちばん確かです。ラジオ工場は録音の中からその返事を探します。最後に確かめるのはあなたです。</details>
+  <details><summary>勝手に公開されませんか？</summary>されません。ラジオ工場は stand.fm の「下書き保存」までで止まります。「投稿する」は、いつもあなたが押します。</details>
+  <details><summary>鍵（Zoom の Client Secret など）は安全？</summary>鍵はあなたの Mac の <code>~/ラジオ工場/.env</code> にだけ置きます。チャットには貼らないでください。Claude も中身を表示しません。</details>
+</section>
+</main>
+
+<footer>
+  この仕組みは、<a href="https://noujiru-marketing.com">脳汁マーケティング研究所</a>が応援しています。<br>
+  <a href="https://github.com/matuoka1981-design/noujiru-radio-factory">GitHub</a> ・ <a href="https://github.com/matuoka1981-design/noujiru-radio-factory/blob/main/LICENSE.md">利用規約</a>
+</footer>
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+document.querySelectorAll('.code button').forEach(b=>b.addEventListener('click',async()=>{
+  const t=b.parentElement.querySelector('code').innerText;
+  try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector('code'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
+  const s=document.getElementById('toast');s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1400);
+}));
+const KEY='radio-factory-tutorial-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const prog=document.getElementById('progress');
+const names=['Claude Code','入れる','VOICEVOX','準備','Zoomの鍵','1本目'];
+function render(){
+  prog.innerHTML=names.map((n,i)=>`<a href="#s${i+1}" class="${done[i+1]?'done':''}"><b>${done[i+1]?'✓':i+1}</b>${n}</a>`).join('');
+  document.querySelectorAll('[data-step]').forEach(c=>{const k=c.dataset.step;c.checked=!!done[k];c.closest('.step').classList.toggle('is-done',!!done[k])});
+}
+document.querySelectorAll('[data-step]').forEach(c=>c.addEventListener('change',()=>{done[c.dataset.step]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}render()}));
+render();
+</script>
+</body>
+</html>

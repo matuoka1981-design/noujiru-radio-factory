@@ -59,7 +59,7 @@ def main():
         out.append("")
     first10 = [x for t, x in rows if t < 600 and re.search(YES, x)]
     out += ["## めやす", "",
-            f"- 冒頭10分に了承の候補：{len(first10)}件。0件ならゲスト回にせず、王子ソロ回（台本＋AIボイス）に回すか、本人に確認する。", ""]
+            f"- 冒頭10分に了承の候補：{len(first10)}件。0件ならゲストの声は使わず、本人に確認する（ゲストへの確認文を作る）。", ""]
     dst = os.path.join(d, "了承チェック.md")
     open(dst, "w", encoding="utf-8").write("\n".join(out))
     print("\n".join(out[:60]))

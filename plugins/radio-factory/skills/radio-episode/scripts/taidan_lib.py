@@ -48,6 +48,20 @@ def ending(points, guest_line, question):
     J.S(1.0); J.SCRIPT.append("［締めジングル］")
 
 POINTS = []
+
+def voicevox_credit():
+    """VOICEVOX の各キャラクターの規約どおり「VOICEVOX:名前」を説明文に入れる（ナレとポイントの声）"""
+    import urllib.request
+    ids = {show.get("voice.narrator_voicevox"), show.get("voice.point_voicevox")} - {None}
+    try:
+        sp = json.load(urllib.request.urlopen("http://localhost:50021/speakers", timeout=5))
+    except Exception:
+        print("⚠ VOICEVOX につながらないので、説明文に「VOICEVOX:声の名前」を手で足してください"); return []
+    names = []
+    for s in sp:
+        if any(st["id"] in ids for st in s["styles"]) and f"VOICEVOX:{s['name']}" not in names:
+            names.append(f"VOICEVOX:{s['name']}")
+    return names
 def build(epdir, title):
     J.build(epdir, title, kind="対談版")
 
@@ -61,6 +75,8 @@ def standfm(epdir, title, lead, points, tags):
     lines += ["━━━━━━━━", "◻︎ もくじ"] + [f"{mmss(t)} {lab}" for t, lab in ch if not lab.startswith(pn)]
     lines += ["", "━━━━━━━━", f"◻︎ {pn}"] + [f"・{p}" for p in points]
     if show.get("credit.text"): lines += ["", "━━━━━━━━", show.get("credit.text")] + ([show.get("credit.url")] if show.get("credit.url") else [])
+    vv = voicevox_credit()
+    if vv: lines += ["", "音声：" + "、".join(vv)]
     lines += ["", " ".join("#" + t for t in tags)]
     out = os.path.join(epdir, "stand.fm下書き.md"); open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("stand.fm 下書き ->", out)

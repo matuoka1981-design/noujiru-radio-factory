@@ -7,7 +7,7 @@ import array, json, os, subprocess, sys, urllib.parse, urllib.request
 
 SRC = os.path.expanduser(os.environ["EP_SRC"])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import show  # 2026-12-15 ラジオ工場 第2段階：番組ごとの値は 番組設定/*.json から
-# 2026-12-12〜 BGM・ジングルは「脳汁マーケティング研究所」テーマ曲（本人指定）。元：~/動画編集REMOTION/BGM/脳汁マーケティング研究所_テーマ.m4a
+# BGM・ジングルは 番組設定（audio.*）から。空なら既定のジングル・BGMなし。
 BGM = show.path("audio.bgm")  # 2026-12-12 本人「BGMは通常通りのもので、ジングルとして新しい歌を使ってください」。テーマ曲のBGM版（脳汁テーマ_BGM.mp3）は使わない
 JINGLE_OPEN_SRC = show.path("audio.jingle_open")  # サビ 12.5秒
 JINGLE_END_SRC = show.path("audio.jingle_end")   # 締め 6秒
@@ -214,7 +214,7 @@ def juwa():
 # ---- ラジオドラマ用：場面ごとにBGMを切り替え、効果音を重ねる（2026-12-14 本人「情景によってBGMが変わる、ラジオドラマのような形」） ----
 # T の中に目印を置く：
 #   "__BGM:03__"        … ここから 素材/BGM_情景/03_*.mp3 に切り替え（前の曲とクロスフェード）。"__BGM:03|0.12__" で音量指定
-#   "__BGM:HOUSE__"     … いつもの BGM（懐かしい旅路）
+#   "__BGM:HOUSE__"     … いつもの BGM（番組設定の audio.bgm）
 #   "__BGM:OFF__"       … BGMを消す（ジングルなど歌の前に置く）
 #   "__SFX:心拍|0.8__"  … ここで 素材/効果音/心拍.wav を重ねる。"__SFX:時計の秒針|0.5|14__" で14秒ぶんループ
 SOZAI = show.path("audio.sozai") or os.path.join(HERE, "..", "素材")
