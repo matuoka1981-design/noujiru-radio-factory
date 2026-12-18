@@ -19,8 +19,11 @@
     radio.py consent "〇〇さん回"        公開の了承の候補を拾う → 了承チェック.md
     radio.py transcribe "〇〇さん回"     文字起こし → cues_lib.tsv / cues_view.txt
     radio.py build "〇〇さん回/ep.py"    台本スクリプトから音声を作り、stand.fm 用 mp3 を回のフォルダに置く
+    radio.py upload "〇〇さん回" --yes  できた番組を脳汁マーケ（研究所のサイト）に届ける。はじめての時は会員（LINE でログイン）とつなぐ
+                                       （--yes は、本人が「サイトに載せてよい」と答えたときだけ付ける。公開は脳汁王子が聴いてから）
+    radio.py upload --status            届けた番組の状態（承認待ち・公開中など）は会員ページで見る：https://noujiru-marketing.com/member/
 """
-import datetime, glob, json, os, platform, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+import datetime, glob, json, os, platform, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request, zipfile
 
 WIN = os.name == "nt"
 if WIN and not sys.flags.utf8_mode:  # Windows は文字コードが日本語の古い形（cp932）なので、UTF-8 でやり直す
@@ -313,6 +316,115 @@ def build(script):
     return 0
 
 
+NJ_API = (os.environ.get("NOUJIRU_API") or "https://noujiru-marketing.com").rstrip("/")
+
+
+def _env_get(k):
+    p = os.path.join(HOME, ".env")
+    if not os.path.exists(p): return ""
+    for l in open(p, encoding="utf-8"):
+        if l.strip().startswith(k + "="): return l.split("=", 1)[1].strip()
+    return ""
+
+
+def _env_set(k, v):
+    p = os.path.join(HOME, ".env")
+    lines = [l for l in (open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else []) if not l.strip().startswith(k + "=")]
+    lines.append(f"{k}={v}")
+    open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    try: os.chmod(p, 0o600)
+    except OSError: pass
+
+
+def _nj(method, path, body=None, token=None, data=None, ctype=None):
+    h = {"User-Agent": "radio-factory"}
+    if token: h["Authorization"] = "Bearer " + token
+    if body is not None: data = json.dumps(body).encode(); ctype = "application/json"
+    if ctype: h["Content-Type"] = ctype
+    req = urllib.request.Request(NJ_API + "/api/member/" + path, data=data, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r: return r.status, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try: return e.code, json.loads(e.read() or b"{}")
+        except Exception: return e.code, {}
+
+
+def _nj_connect():
+    """会員とつなぐ：ブラウザで LINE ログイン →「つなぐ」。鍵はチャットに出さず、~/ラジオ工場/.env に置く"""
+    st, j = _nj("POST", "device/start", {})
+    if st != 200: sys.exit(f"✗ 脳汁マーケにつながりません（{st}）。少しおいて、もう一度")
+    _say(f"… 脳汁マーケの会員とつなぎます。開いたページで LINE でログインして、番号「{j['code']}」が同じなら「つなぐ」を押してください")
+    _say(f"   （ページが開かないとき：{j['url']}）")
+    subprocess.call([sys.executable, os.path.join(HERE, "guide.py"), "todo", "connect", "脳汁マーケとつなぐ", f"開いたページで LINE でログイン → 番号「{j['code']}」を確かめて「つなぐ」"], env=ENV)
+    try:
+        if sys.platform == "darwin": subprocess.call(["open", j["url"]])
+        elif WIN: os.startfile(j["url"])
+        else: __import__("webbrowser").open(j["url"])
+    except Exception: pass
+    t0 = __import__("time").time()
+    while __import__("time").time() - t0 < 900:
+        __import__("time").sleep(3)
+        st, r = _nj("POST", "device/poll", {"device": j["device"]})
+        if r.get("status") == "ok":
+            _env_set("NOUJIRU_TOKEN", r["token"]); _say("✓ 脳汁マーケの会員とつながりました"); return r["token"]
+        if r.get("status") == "expired": break
+    sys.exit("✗ つなぐ時間（15分）が過ぎました。もう一度 radio.py upload で")
+
+
+def _standfm_text(d):
+    """stand.fm下書き.md から、タイトル（番組名の前まで）と説明文を取る"""
+    p = os.path.join(d, "stand.fm下書き.md")
+    if not os.path.exists(p): return "", ""
+    s = open(p, encoding="utf-8").read()
+    t = re.search(r"\*\*タイトル\*\*\s*\n(.+)", s)
+    title = t.group(1).split("｜")[0].strip() if t else ""
+    m = re.search(r"\*\*説明文\*\*\s*\n([\s\S]*?)(?:\n#[^\n]*\s*$|$)", s.strip())
+    desc = m.group(1).strip() if m else ""
+    desc = re.sub(r"\n#\S.*$", "", desc).strip()
+    desc = desc.split("━━━")[0].strip()  # もくじ・ポイント・応援表記は stand.fm 用。サイトの説明は本文と案内まで
+    return title, desc
+
+
+def upload(rest):
+    if not rest or rest[0].startswith("-"): sys.exit(__doc__)
+    d = ep_dir(rest[0]); stem = os.path.basename(d)
+    if "--yes" not in rest:
+        sys.exit("✗ 先に本人に聞いてください：「この番組を、脳汁マーケティング研究所のサイトに載せてよいですか？（脳汁王子が聴いてから公開されます）」。"
+                 "はいなら radio.py upload \"" + stem + "\" --yes")
+    opt = lambda k: rest[rest.index(k) + 1] if k in rest and rest.index(k) + 1 < len(rest) else ""
+    audio = next((p for p in [os.path.join(d, stem + "_standfm.mp3"), *sorted(glob.glob(os.path.join(d, "*_standfm.mp3"))), os.path.join(d, stem + "_仕上がり.m4a")] if os.path.exists(p)), None)
+    if not audio: sys.exit("✗ 仕上がりの音声がありません。先に radio.py build")
+    title, desc = _standfm_text(d)
+    title = opt("--title") or title or stem
+    desc = opt("--desc") or desc
+    show = {}
+    try: show = json.load(open(os.path.join(HOME, "番組.json"), encoding="utf-8"))
+    except Exception: pass
+    token = _env_get("NOUJIRU_TOKEN") or _nj_connect()
+    st, me = _nj("GET", "upload/me", token=token)
+    if st == 401: token = _nj_connect(); st, me = _nj("GET", "upload/me", token=token)
+    size = os.path.getsize(audio)
+    try: secs = float(subprocess.check_output([*ffprobe_cmd(), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio]).strip())
+    except Exception: secs = 0
+    st, j = _nj("POST", "upload/start", {"title": title, "desc": desc, "show": show.get("番組名", ""), "call": show.get("あなたの呼び方", ""),
+                                         "seconds": secs, "bytes": size, "type": "audio/mp4" if audio.endswith(".m4a") else "audio/mpeg", "consent": True,
+                                         "consentText": "本人が Claude の確認に「はい」と答えた（ラジオ工場 radio.py upload --yes）"}, token=token)
+    if st != 200: sys.exit(f"✗ 受け付けてもらえませんでした：{j.get('error', st)}")
+    _say(f"… 脳汁マーケに送っています（{size // 1048576 + 1}MB）")
+    with open(audio, "rb") as f:
+        for n in range(j["parts"]):
+            for tries in range(3):
+                f.seek(n * j["chunk"]); buf = f.read(j["chunk"])
+                s2, r = _nj("PUT", f"upload/{j['id']}/{n}", token=token, data=buf, ctype="application/octet-stream")
+                if s2 == 200: break
+            else: sys.exit(f"✗ 送れませんでした：{r.get('error', s2)}")
+            _say(f"  {n + 1}/{j['parts']}")
+    st, r = _nj("POST", f"upload/{j['id']}/done", {}, token=token)
+    if st != 200: sys.exit(f"✗ 送り終わりを受け付けてもらえませんでした：{r.get('error', st)}")
+    _say(f"✓ 届けました（{j['id']}「{title}」）。脳汁王子が聴いてから、研究所のサイトに公開されます。状態は会員ページで：{NJ_API}/member/")
+    return 0
+
+
 def main():
     a = sys.argv[1:]
     if not a: sys.exit(__doc__)
@@ -327,6 +439,7 @@ def main():
     if cmd == "consent": return run("consent_scan.py", ep_dir(rest[0]))
     if cmd == "transcribe": return transcribe(rest[0])
     if cmd == "build": return build(rest[0])
+    if cmd == "upload": return upload(rest)
     sys.exit(__doc__)
 
 

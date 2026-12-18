@@ -92,6 +92,8 @@ PICS = {
     "voicevox": '<div class="pic"><div class="dlg"><p>VOICEVOX 利用規約</p><div class="lines"><i></i><i></i><i></i></div><div class="row"><span class="no">同意しない</span><span class="yes ring">同意する</span></div></div><div class="cap">VOICEVOX の画面で、規約を読んで「同意する」</div></div>',
     "teleprompter": '<div class="pic"><div class="tp">台本を大きな文字で表示します<br><b>▶ 台本を開く</b></div><div class="cap">下の「台本」から「大きな文字で開く」。Zoom の横に並べて読みます</div></div>',
     "standfm": '<div class="pic"><div class="sf"><div class="sfh">stand.fm　<span>下書き</span></div><div class="lines"><i></i><i></i></div><div class="row"><span class="no">下書き保存</span><span class="yes ring">投稿する</span></div></div><div class="cap">中身を見て、よければ「投稿する」はあなたが押します</div></div>',
+    "upload": '<div class="pic"><div class="dlg"><p>脳汁マーケにアップロードしますか？</p><div class="lines"><i></i><i></i></div><div class="row"><span class="no">しない</span><span class="yes ring">アップロードする</span></div></div><div class="cap">Claude の画面で「はい」と答えると、研究所のサイトに届きます（脳汁王子が聴いてから公開）</div></div>',
+    "connect": '<div class="pic"><div class="dlg"><p>ラジオ工場とつなぐ</p><div class="lines"><i></i></div><div class="row"><span class="yes" style="background:#06c755">LINE でログイン</span><span class="yes ring">つなぐ</span></div></div><div class="cap">開いたページで LINE でログインして、番号が同じなら「つなぐ」</div></div>',
     "wait": '<div class="pic"><div class="spin"></div><div class="cap">いまは待つだけ。ほかのことをしていて大丈夫です</div></div>',
 }
 
